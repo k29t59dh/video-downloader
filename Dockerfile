@@ -1,0 +1,39 @@
+FROM python:3.13-slim-trixie
+
+LABEL org.opencontainers.image.title="Video Downloader" \
+      org.opencontainers.image.description="Self-hosted video downloader" \
+      org.opencontainers.image.source="https://github.com/k29t59dh/video-downloader" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HOME=/config \
+    TZ=UTC
+
+RUN echo "deb http://deb.debian.org/debian trixie-backports main" \
+        > /etc/apt/sources.list.d/backports.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        ca-certificates \
+        tzdata \
+    && apt-get install -y --no-install-recommends \
+        -t trixie-backports qjs \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN python -m pip install -r requirements.txt \
+    && python -m pip check
+
+RUN mkdir -p /config /downloads \
+    && chown 99:100 /config /downloads
+
+USER 99:100
+
+EXPOSE 8895
+
+CMD ["python", "--version"]

@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Video Downloader runtime data
+.DS_Store
+cookies/
+config/
+state/
+downloads/
+*.cookies
+*cookies.txt
+*.log

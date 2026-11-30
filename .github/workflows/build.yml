@@ -1,0 +1,50 @@
+name: Build Docker Image
+
+on:
+  push:
+    branches:
+      - dev
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t ghcr.io/k29t59dh/video-downloader:dev .
+
+      - name: Verify installed components
+        run: |
+          docker run --rm \
+            ghcr.io/k29t59dh/video-downloader:dev \
+            sh -ec '
+              python --version
+              yt-dlp --version
+              gallery-dl --version
+              qjs -e "console.log(1+1)"
+              ffmpeg -version
+              ffprobe -version
+              python -m pip check
+              id
+            '
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Docker image
+        run: |
+          docker push ghcr.io/k29t59dh/video-downloader:dev
