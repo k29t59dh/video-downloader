@@ -28,13 +28,23 @@ jobs:
           docker run --rm \
             ghcr.io/k29t59dh/video-downloader:dev \
             sh -ec '
+              echo "=== Component versions ==="
               python --version
               yt-dlp --version
               gallery-dl --version
+              ffmpeg -version | head -1
+              ffprobe -version | head -1
+
+              echo "=== QuickJS package version ==="
+              dpkg-query -W qjs
+
+              echo "=== JavaScript execution ==="
               qjs -e "console.log(1+1)"
-              ffmpeg -version
-              ffprobe -version
+
+              echo "=== Python dependencies ==="
               python -m pip check
+
+              echo "=== Runtime identity ==="
               id
             '
 
