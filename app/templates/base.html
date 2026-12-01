@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}Video Downloader{% endblock %}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="icon" type="image/svg+xml"
+          href="{{ url_for('static', filename='favicon.svg') }}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <div class="brand">
+                <img src="{{ url_for('static', filename='favicon.svg') }}"
+                     width="38" height="38" alt="">
+                <h1>Video Downloader</h1>
+            </div>
+            {% block header %}{% endblock %}
+        </header>
+
+        {% block content %}{% endblock %}
+
+        <footer>
+            <a href="https://github.com/k29t59dh/video-downloader"
+               target="_blank" rel="noopener noreferrer">
+                Source code
+            </a>
+            <span>AGPL-3.0</span>
+        </footer>
+    </main>
+</body>
+</html>

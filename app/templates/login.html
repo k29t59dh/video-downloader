@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Video Downloader — Login{% endblock %}
+
+{% block content %}
+<section class="panel login-panel">
+    <h2>Sign in</h2>
+
+    {% if error %}
+    <p class="message error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    <form method="post">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token }}">
+
+        <label for="password">Administrator password</label>
+
+        <input id="password" name="password"
+               type="password"
+               autocomplete="current-password"
+               required autofocus>
+
+        <button type="submit" class="primary">Sign in</button>
+    </form>
+</section>
+{% endblock %}

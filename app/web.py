@@ -17,7 +17,7 @@ from flask import (
     abort,
     jsonify,
     redirect,
-    render_template_string,
+    render_template,
     request,
     send_from_directory,
     session,
@@ -42,65 +42,6 @@ MAX_URL_LENGTH = 8192
 MAX_FILENAME_LENGTH = 1024
 MIN_PASSWORD_LENGTH = 12
 
-
-LOGIN_TEMPLATE = """
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <title>Video Downloader — Login</title>
-</head>
-<body>
-    <main>
-        <h1>Video Downloader</h1>
-        {% if error %}
-        <p role="alert">{{ error }}</p>
-        {% endif %}
-        <form method="post">
-            <input type="hidden" name="csrf_token"
-                   value="{{ csrf_token }}">
-            <label for="password">Password</label>
-            <input id="password" name="password"
-                   type="password"
-                   autocomplete="current-password"
-                   required autofocus>
-            <button type="submit">Sign in</button>
-        </form>
-    </main>
-</body>
-</html>
-"""
-
-
-INDEX_TEMPLATE = """
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token }}">
-    <title>Video Downloader</title>
-</head>
-<body>
-    <h1>Video Downloader</h1>
-    <p>The application interface is under development.</p>
-    <label for="media-url">Media URL</label>
-    <input id="media-url" name="url" type="url"
-           value="{{ media_url }}">
-    <p><a href="{{ url_for('list_jobs') }}">Job history API</a></p>
-    {% if auth_required %}
-    <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token"
-               value="{{ csrf_token }}">
-        <button type="submit">Sign out</button>
-    </form>
-    {% endif %}
-</body>
-</html>
-"""
 
 
 def configure_password(state_dir, password):
@@ -457,8 +398,8 @@ def create_app(
                 url=pending_url or None,
             ))
 
-        return render_template_string(
-            LOGIN_TEMPLATE,
+        return render_template(
+            "login.html",
             csrf_token=csrf_token(),
             error=error,
         ), (401 if error else 200)
@@ -469,11 +410,20 @@ def create_app(
         session.clear()
         return redirect(url_for("login"))
 
+    @app.get("/healthz")
+    def health():
+        with store.connection() as connection:
+            connection.execute(
+                "SELECT id FROM jobs LIMIT 1"
+            ).fetchone()
+
+        return jsonify(status="ok")
+
     @app.get("/")
     @authenticated
     def index():
-        return render_template_string(
-            INDEX_TEMPLATE,
+        return render_template(
+            "index.html",
             csrf_token=csrf_token(),
             auth_required=app.config["AUTH_REQUIRED"],
             media_url=prefill_url(),

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='app.js') }}"
+        defer></script>
+{% endblock %}
+
+{% block header %}
+{% if auth_required %}
+<form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token"
+           value="{{ csrf_token }}">
+    <button type="submit">Sign out</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <form id="download-form">
+        <label for="media-url">Media URL</label>
+        <input id="media-url" name="url" type="url"
+               value="{{ media_url }}"
+               placeholder="Paste a video or audio URL"
+               maxlength="8192"
+               autocomplete="off"
+               autocapitalize="off"
+               spellcheck="false"
+               required>
+
+        <label for="filename">Filename <span>(optional)</span></label>
+        <input id="filename" name="filename" type="text"
+               placeholder="Automatically determined if blank"
+               maxlength="1024"
+               autocomplete="off">
+
+        <button id="submit-button" type="submit" class="primary">
+            Download
+        </button>
+    </form>
+
+    <p id="form-message" class="message" role="status" hidden></p>
+</section>
+
+<p id="connection-status" class="message error"
+   role="status" hidden></p>
+
+<section class="job-section">
+    <div class="section-heading">
+        <h2>Active &amp; queued</h2>
+        <span id="active-count" class="count"></span>
+    </div>
+    <div id="active-jobs" class="job-list"></div>
+    <p id="active-empty" class="empty">No active downloads.</p>
+</section>
+
+<section class="job-section">
+    <div class="section-heading">
+        <h2>History</h2>
+        <span id="history-count" class="count"></span>
+    </div>
+    <div id="history-jobs" class="job-list"></div>
+    <p id="history-empty" class="empty">No download history.</p>
+</section>
+
+<noscript>
+    <p class="message error">
+        JavaScript is required for the download interface.
+    </p>
+</noscript>
+{% endblock %}

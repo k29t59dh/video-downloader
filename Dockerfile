@@ -38,4 +38,7 @@ USER 99:100
 
 EXPOSE 8895
 
-CMD ["python", "-m", "app.downloader", "--help"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8895/healthz', timeout=3).close()"]
+
+CMD ["python", "-m", "app.server"]

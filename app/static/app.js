@@ -1,0 +1,498 @@
+"use strict";
+
+const csrf = document.querySelector(
+    'meta[name="csrf-token"]'
+).content;
+
+const form = document.getElementById("download-form");
+const mediaURL = document.getElementById("media-url");
+const filename = document.getElementById("filename");
+const submitButton = document.getElementById("submit-button");
+const formMessage = document.getElementById("form-message");
+const connectionStatus = document.getElementById("connection-status");
+
+const activeList = document.getElementById("active-jobs");
+const historyList = document.getElementById("history-jobs");
+
+const cards = new Map();
+
+let refreshing = false;
+let refreshTimer = null;
+
+const POLL_INTERVAL = 2000;
+
+
+function element(tag, className = "", text = "") {
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+
+    node.textContent = text;
+
+    return node;
+}
+
+
+function message(node, text, error = false) {
+    node.textContent = text;
+    node.classList.toggle("error", error);
+    node.hidden = !text;
+}
+
+
+async function api(path, method = "GET", data = undefined) {
+    const options = {
+        method,
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {},
+        signal: AbortSignal.timeout(15000),
+    };
+
+    if (method !== "GET") {
+        options.headers["X-CSRF-Token"] = csrf;
+    }
+
+    if (data !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(data);
+    }
+
+    const response = await fetch(path, options);
+
+    if (response.status === 401) {
+        window.location.assign("/login");
+        throw new Error("Authentication required.");
+    }
+
+    if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+
+        throw new Error(
+            result.error || `Request failed (${response.status}).`
+        );
+    }
+
+    return response.json();
+}
+
+
+function jobPath(job) {
+    return "/api/jobs/" + encodeURIComponent(job.id);
+}
+
+
+function localTime(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleString();
+}
+
+
+function jobTitle(job) {
+    if (job.filename) return job.filename;
+
+    if (job.outputs.length) return job.outputs[0];
+
+    try {
+        return new URL(job.url).hostname;
+    } catch {
+        return "Media download";
+    }
+}
+
+
+function displayURL(value) {
+    // Avoid displaying query tokens in the compact history view.
+    try {
+        const url = new URL(value);
+        return url.hostname + url.pathname;
+    } catch {
+        return value;
+    }
+}
+
+
+async function jobAction(job, action, button) {
+    button.disabled = true;
+
+    try {
+        await api(jobPath(job) + "/" + action, "POST");
+        await refresh();
+    } catch (error) {
+        message(connectionStatus, error.message, true);
+        button.disabled = false;
+    }
+}
+
+
+function actionButton(job, action, label, disabled = false) {
+    const button = element("button", "", label);
+
+    button.type = "button";
+    button.disabled = disabled;
+
+    button.addEventListener("click", () => {
+        jobAction(job, action, button);
+    });
+
+    return button;
+}
+
+
+async function loadLog(card) {
+    if (!card.details.open || card.logLoading) return;
+
+    card.logLoading = true;
+
+    try {
+        const response = await fetch(
+            jobPath(card.job) + "/log",
+            {
+                credentials: "same-origin",
+                cache: "no-store",
+                signal: AbortSignal.timeout(15000),
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Log unavailable (${response.status}).`);
+        }
+
+        const content = await response.text();
+
+        if (content !== card.log.textContent) {
+            const atBottom =
+                card.log.scrollHeight -
+                card.log.scrollTop -
+                card.log.clientHeight < 24;
+
+            card.log.textContent = content;
+
+            if (atBottom) {
+                card.log.scrollTop = card.log.scrollHeight;
+            }
+        }
+    } catch (error) {
+        card.log.textContent = error.message;
+    } finally {
+        card.logLoading = false;
+    }
+}
+
+
+function createCard(job) {
+    const root = element("article", "job");
+
+    const heading = element("div", "job-heading");
+    const title = element("h3");
+    const status = element("span", "job-status");
+
+    heading.append(title, status);
+
+    const url = element("p", "job-url");
+    const meta = element("p", "job-meta");
+    const progress = element("progress");
+
+    progress.max = 100;
+    progress.setAttribute("aria-label", "Stream download progress");
+
+    const phase = element("p", "job-phase");
+    const error = element("p", "message error");
+    const files = element("div", "job-files");
+    const actions = element("div", "job-actions");
+
+    const details = element("details");
+    const summary = element("summary", "", "Diagnostic log");
+    const log = element("pre", "", "Loading log...");
+
+    details.append(summary, log);
+
+    root.append(
+        heading, url, meta, progress, phase,
+        error, files, actions, details
+    );
+
+    const card = {
+        root, title, status, url, meta,
+        progress, phase, error, files,
+        actions, details, log, job,
+        logLoading: false,
+        actionSignature: null,
+        fileSignature: null,
+    };
+
+    details.addEventListener("toggle", () => {
+        if (details.open) loadLog(card);
+    });
+
+    return card;
+}
+
+
+function updateCard(card, job) {
+    const previousStatus = card.job.status;
+
+    card.job = job;
+
+    const labels = {
+        queued: "Queued",
+        running: "Running",
+        completed: "Completed",
+        failed: "Failed",
+        cancelled: "Cancelled",
+    };
+
+    card.title.textContent = jobTitle(job);
+
+    card.status.className = "job-status " + job.status;
+    card.status.textContent = job.cancel_requested &&
+        job.status === "running"
+        ? "Cancelling..."
+        : (labels[job.status] || job.status);
+
+    card.url.textContent = displayURL(job.url);
+
+    card.meta.textContent = localTime(
+        job.finished_at || job.created_at
+    );
+
+    card.progress.hidden = job.status !== "running";
+
+    if (job.progress === null) {
+        card.progress.removeAttribute("value");
+    } else {
+        card.progress.value = job.progress;
+    }
+
+    const phase = [];
+
+    if (job.phase) phase.push(job.phase);
+
+    if (job.progress !== null && job.status === "running") {
+        phase.push(job.progress.toFixed(1) + "%");
+    }
+
+    if (job.speed) phase.push(job.speed);
+    if (job.eta) phase.push("ETA " + job.eta);
+
+    card.phase.textContent = phase.join(" · ");
+    card.phase.hidden = !phase.length;
+
+    card.error.textContent = job.error || "";
+    card.error.hidden = !job.error;
+
+    const fileSignature = JSON.stringify(job.files);
+
+    if (card.fileSignature !== fileSignature) {
+        card.files.replaceChildren();
+
+        for (const file of job.files || []) {
+            if (file.available && file.url) {
+                const link = element("a", "", file.name);
+
+                link.href = file.url;
+                link.download = "";
+
+                card.files.append(link);
+            } else {
+                card.files.append(
+                    element(
+                        "span",
+                        "unavailable",
+                        file.name + " — no longer available"
+                    )
+                );
+            }
+        }
+
+        card.fileSignature = fileSignature;
+    }
+
+    card.files.hidden = !card.files.childElementCount;
+
+    const actionSignature =
+        job.status + ":" + job.cancel_requested;
+
+    if (card.actionSignature !== actionSignature) {
+        card.actions.replaceChildren();
+
+        if (["queued", "running"].includes(job.status)) {
+            card.actions.append(
+                actionButton(
+                    job,
+                    "cancel",
+                    job.cancel_requested ? "Cancelling..." : "Cancel",
+                    job.cancel_requested
+                )
+            );
+        }
+
+        if (["failed", "cancelled"].includes(job.status)) {
+            card.actions.append(
+                actionButton(job, "retry", "Retry")
+            );
+        }
+
+        card.actionSignature = actionSignature;
+    }
+
+    card.actions.hidden = !card.actions.childElementCount;
+    card.details.hidden = !job.log_available;
+
+    if (
+        card.details.open &&
+        job.log_available &&
+        (
+            job.status === "running" ||
+            previousStatus === "running"
+        )
+    ) {
+        loadLog(card);
+    }
+}
+
+
+function renderJobs(jobs) {
+    const active = jobs.filter(job =>
+        ["running", "queued"].includes(job.status)
+    );
+
+    active.sort((a, b) => {
+        if (a.status !== b.status) {
+            return a.status === "running" ? -1 : 1;
+        }
+
+        return a.created_at.localeCompare(b.created_at);
+    });
+
+    const history = jobs.filter(job =>
+        !["running", "queued"].includes(job.status)
+    );
+
+    const current = new Set(jobs.map(job => job.id));
+
+    for (const [id, card] of cards) {
+        if (!current.has(id)) {
+            card.root.remove();
+            cards.delete(id);
+        }
+    }
+
+    for (const [list, items] of [
+        [activeList, active],
+        [historyList, history],
+    ]) {
+        items.forEach((job, index) => {
+            let card = cards.get(job.id);
+
+            if (!card) {
+                card = createCard(job);
+                cards.set(job.id, card);
+            }
+
+            updateCard(card, job);
+
+            const existing = list.children[index];
+
+            if (existing !== card.root) {
+                list.insertBefore(card.root, existing || null);
+            }
+        });
+    }
+
+    document.getElementById("active-empty").hidden = !!active.length;
+    document.getElementById("history-empty").hidden = !!history.length;
+
+    document.getElementById("active-count").textContent = active.length;
+    document.getElementById("history-count").textContent = history.length;
+}
+
+
+function scheduleRefresh() {
+    clearTimeout(refreshTimer);
+
+    if (!document.hidden) {
+        refreshTimer = setTimeout(refresh, POLL_INTERVAL);
+    }
+}
+
+
+async function refresh() {
+    if (refreshing) return;
+
+    refreshing = true;
+
+    try {
+        const result = await api("/api/jobs");
+
+        renderJobs(result.jobs);
+
+        message(connectionStatus, "");
+    } catch (error) {
+        message(
+            connectionStatus,
+            "Unable to refresh jobs: " + error.message,
+            true
+        );
+    } finally {
+        refreshing = false;
+        scheduleRefresh();
+    }
+}
+
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    submitButton.disabled = true;
+
+    message(formMessage, "");
+
+    try {
+        await api("/api/jobs", "POST", {
+            url: mediaURL.value.trim(),
+            filename: filename.value.trim() || null,
+        });
+
+        mediaURL.value = "";
+        filename.value = "";
+
+        message(formMessage, "Download added to queue.");
+
+        await refresh();
+
+        mediaURL.focus();
+    } catch (error) {
+        message(formMessage, error.message, true);
+    } finally {
+        submitButton.disabled = false;
+    }
+});
+
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        clearTimeout(refreshTimer);
+    } else {
+        refresh();
+    }
+});
+
+
+// Remove the bookmarklet parameter from the address bar after
+// rendering it into the form, without reloading the page.
+if (window.location.search) {
+    const url = new URL(window.location.href);
+
+    if (url.searchParams.has("url")) {
+        url.searchParams.delete("url");
+        window.history.replaceState(null, "", url);
+    }
+}
+
+refresh();
