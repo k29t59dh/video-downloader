@@ -1,4 +1,4 @@
-"""Video download engine for yt-dlp and gallery-dl."""
+"""Media download engine for yt-dlp and gallery-dl."""
 
 import argparse
 import json
@@ -29,6 +29,26 @@ TWITTER_HOSTS = {
     "www.x.com",
     "mobile.x.com",
 }
+
+
+VIDEO_EXTENSIONS = {".mp4"}
+
+AUDIO_EXTENSIONS = {
+    ".m4a", ".mp3", ".flac", ".opus", ".ogg", ".oga",
+    ".aac", ".wav", ".webm", ".alac", ".aiff", ".aif",
+    ".mp4", ".mka", ".m4b",
+}
+
+MEDIA_EXTENSIONS = VIDEO_EXTENSIONS | AUDIO_EXTENSIONS
+
+AUDIO_CODEC_PREFERENCES = (
+    ("mp4a", "aac"),
+    ("alac",),
+    ("flac",),
+    ("mp3",),
+    ("opus",),
+    ("vorbis",),
+)
 
 
 class DownloadError(RuntimeError):
@@ -66,12 +86,14 @@ def select_engine(url):
 
 
 def safe_stem(filename):
-    """Produce a safe, portable filename without its MP4 extension."""
+    """Produce a safe, portable filename without its media extension."""
 
     filename = filename.strip()
 
-    if filename.lower().endswith(".mp4"):
-        filename = filename[:-4]
+    extension = Path(filename).suffix
+
+    if extension.lower() in MEDIA_EXTENSIONS:
+        filename = filename[:-len(extension)]
 
     filename = re.sub(r'[/\\:*?"<>|\x00-\x1f\x7f]', "_", filename)
     filename = filename.strip(" .")
@@ -116,7 +138,112 @@ def copy_cookies(engine, job_dir, url):
     return destination
 
 
-def build_command(engine, url, media_dir, cookies):
+def ytdlp_base_command(cookies):
+    """Construct common yt-dlp arguments."""
+
+    command = [
+        "yt-dlp",
+        "--ignore-config",
+        "--no-js-runtimes",
+        "--js-runtimes", "quickjs:/usr/bin/qjs",
+        "--no-playlist",
+        "--newline",
+    ]
+
+    if cookies is not None:
+        command.extend(["--cookies", str(cookies)])
+
+    return command
+
+
+def inspect_formats(url, cookies):
+    """Retrieve available media formats without downloading."""
+
+    command = ytdlp_base_command(cookies)
+
+    command.extend([
+        "--skip-download",
+        "--dump-single-json",
+        "--", url,
+    ])
+
+    result = subprocess.run(
+        command,
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+        timeout=180,
+    )
+
+    metadata = json.loads(result.stdout)
+
+    if metadata.get("_type") in ("playlist", "multi_video"):
+        raise DownloadError(
+            "Please supply a URL for an individual media item."
+        )
+
+    return metadata.get("formats") or [metadata]
+
+
+def select_media(formats):
+    """Determine media type and preferred audio format."""
+
+    formats = [
+        item for item in formats
+        if item.get("url")
+        and not item.get("has_drm")
+        and item.get("ext") != "mhtml"
+        and item.get("protocol") != "mhtml"
+    ]
+
+    if any(
+        item.get("vcodec") not in (None, "none", "images", "")
+        for item in formats
+    ):
+        return "video", None, None
+
+    audio_formats = [
+        item for item in formats
+        if item.get("vcodec") == "none"
+        and item.get("acodec") not in (None, "none", "")
+        and item.get("format_id")
+        and (
+            "." + item.get("ext", "").lower()
+        ) in AUDIO_EXTENSIONS
+    ]
+
+    if not audio_formats:
+        raise DownloadError("No supported media formats found.")
+
+    def audio_rank(item):
+        codec = item["acodec"].lower()
+
+        for rank, prefixes in enumerate(AUDIO_CODEC_PREFERENCES):
+            if codec.startswith(prefixes):
+                return -rank
+
+        return -len(AUDIO_CODEC_PREFERENCES)
+
+    _, selected = max(
+        enumerate(audio_formats),
+        key=lambda pair: (audio_rank(pair[1]), pair[0]),
+    )
+
+    return (
+        "audio",
+        selected["format_id"],
+        selected["acodec"].lower(),
+    )
+
+
+def build_command(
+    engine,
+    url,
+    media_dir,
+    cookies,
+    media_type="video",
+    format_id=None,
+):
     """Construct the appropriate downloader command."""
 
     if engine == "gallery-dl":
@@ -129,43 +256,48 @@ def build_command(engine, url, media_dir, cookies):
             "--filter", "extension == 'mp4'",
         ]
 
+        if cookies is not None:
+            command.extend(["--cookies", str(cookies)])
+
     else:
-        command = [
-            "yt-dlp",
-            "--ignore-config",
-            "--no-js-runtimes",
-            "--js-runtimes", "quickjs:/usr/bin/qjs",
-            "--no-playlist",
+        command = ytdlp_base_command(cookies)
+
+        command.extend([
             "--max-downloads", "1",
             "--no-simulate",
-            "--newline",
-            "--format-sort-force",
-            "-f",
-            (
-                "bv*[ext=mp4][vcodec!*=av01]"
-                "[acodec~='^(none|mp4a|aac)']"
-                "+ba[ext=m4a]"
-                "/b[ext=mp4][vcodec!*=av01]"
-                "[acodec~='^(mp4a|aac)']"
-            ),
-            "-S", "res,vcodec:h265,acodec:aac",
-            "--merge-output-format", "mp4",
-            "--remux-video", "mp4",
-            "--embed-subs",
-            "--sub-langs", "en.*",
             "-o", str(media_dir / "%(title).180B.%(ext)s"),
-        ]
+        ])
 
-    if cookies is not None:
-        command.extend(["--cookies", str(cookies)])
+        if media_type == "video":
+            command.extend([
+                "--format-sort-force",
+                "-f",
+                (
+                    "bv*[ext=mp4][vcodec!*=av01]"
+                    "[acodec~='^(none|mp4a|aac)']"
+                    "+ba[ext=m4a]"
+                    "/b[ext=mp4][vcodec!*=av01]"
+                    "[acodec~='^(mp4a|aac)']"
+                ),
+                "-S", "res,vcodec:h265,acodec:aac",
+                "--merge-output-format", "mp4",
+                "--remux-video", "mp4",
+                "--embed-subs",
+                "--sub-langs", "en.*",
+            ])
+
+        else:
+            command.extend([
+                "-f", format_id,
+            ])
 
     command.extend(["--", url])
 
     return command
 
 
-def verify_video(path):
-    """Verify that a file contains a readable video stream."""
+def verify_media(path, expected_type):
+    """Verify the downloaded file contains the expected media."""
 
     result = subprocess.run(
         [
@@ -183,31 +315,109 @@ def verify_video(path):
     )
 
     metadata = json.loads(result.stdout)
+    streams = metadata.get("streams", [])
 
     video_streams = [
         stream
-        for stream in metadata.get("streams", [])
+        for stream in streams
         if stream.get("codec_type") == "video"
         and not stream.get("disposition", {}).get("attached_pic")
     ]
 
-    if not video_streams:
-        raise DownloadError(f"No video stream found: {path.name}")
+    audio_streams = [
+        stream
+        for stream in streams
+        if stream.get("codec_type") == "audio"
+    ]
 
-    if any(stream.get("codec_name") == "av1" for stream in video_streams):
-        raise DownloadError(f"AV1 video is not supported: {path.name}")
+    if expected_type == "video":
+        if not video_streams:
+            raise DownloadError(
+                f"No video stream found: {path.name}"
+            )
+
+        if any(
+            stream.get("codec_name") == "av1"
+            for stream in video_streams
+        ):
+            raise DownloadError(
+                f"AV1 video is not supported: {path.name}"
+            )
+
+    elif expected_type == "audio":
+        if not audio_streams:
+            raise DownloadError(
+                f"No audio stream found: {path.name}"
+            )
+
+        if video_streams:
+            raise DownloadError(
+                f"Unexpected video stream: {path.name}"
+            )
 
     return metadata
 
 
-def publish_video(source, stem):
-    """Publish a completed video without overwriting another file."""
+def normalize_audio(path, metadata):
+    """Remux AAC or ALAC audio to M4A without re-encoding."""
+
+    audio_streams = [
+        stream
+        for stream in metadata.get("streams", [])
+        if stream.get("codec_type") == "audio"
+    ]
+
+    codecs = {
+        stream.get("codec_name")
+        for stream in audio_streams
+    }
+
+    if not codecs or not codecs.issubset({"aac", "alac"}):
+        return path
+
+    if path.suffix.lower() == ".m4a":
+        return path
+
+    destination = path.with_suffix(".m4a")
+
+    print("Remuxing audio to M4A", flush=True)
+
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-nostdin",
+            "-hide_banner",
+            "-loglevel", "error",
+            "-n",
+            "-i", str(path),
+            "-map", "0:a",
+            "-map", "0:v?",
+            "-map_metadata", "0",
+            "-c", "copy",
+            "-movflags", "+faststart",
+            str(destination),
+        ],
+        check=True,
+        timeout=600,
+    )
+
+    verify_media(destination, "audio")
+    path.unlink()
+
+    return destination
+
+
+def publish_media(source, stem):
+    """Publish completed media without overwriting another file."""
 
     source.chmod(0o644)
 
     for number in range(1, 10000):
         suffix = "" if number == 1 else f" ({number})"
-        destination = DOWNLOAD_DIR / f"{stem}{suffix}.mp4"
+        destination = (
+            DOWNLOAD_DIR
+            / f"{stem}{suffix}{source.suffix.lower()}"
+        )
 
         try:
             os.link(source, destination)
@@ -220,7 +430,7 @@ def publish_video(source, stem):
 
 
 def download(url, filename=None):
-    """Download and publish videos from an individual URL."""
+    """Download and publish media from an individual URL."""
 
     engine = select_engine(url)
 
@@ -251,7 +461,34 @@ def download(url, filename=None):
             flush=True,
         )
 
-        command = build_command(engine, url, media_dir, cookies)
+        media_type = "video"
+        format_id = None
+
+        if engine == "yt-dlp":
+            print("Inspecting available formats", flush=True)
+
+            formats = inspect_formats(url, cookies)
+
+            media_type, format_id, audio_codec = select_media(
+                formats
+            )
+
+            if media_type == "audio":
+                print(
+                    f"Selected audio codec: {audio_codec}",
+                    flush=True,
+                )
+
+        print(f"Media type: {media_type}", flush=True)
+
+        command = build_command(
+            engine,
+            url,
+            media_dir,
+            cookies,
+            media_type,
+            format_id,
+        )
 
         result = subprocess.run(command, cwd=media_dir)
 
@@ -263,24 +500,40 @@ def download(url, filename=None):
                 f"{engine} exited with code {result.returncode}."
             )
 
+        allowed_extensions = (
+            VIDEO_EXTENSIONS
+            if media_type == "video"
+            else AUDIO_EXTENSIONS
+        )
+
         files = sorted(
             path
             for path in media_dir.iterdir()
             if path.is_file()
             and not path.is_symlink()
-            and path.suffix.lower() == ".mp4"
+            and path.suffix.lower() in allowed_extensions
         )
 
         if not files:
-            raise DownloadError("No MP4 video was downloaded.")
+            raise DownloadError("No supported media was downloaded.")
 
         if engine == "yt-dlp" and len(files) != 1:
-            raise DownloadError("Expected exactly one downloaded video.")
+            raise DownloadError("Expected exactly one downloaded media file.")
 
         # Validate every file before publishing any of them.
+        verified_files = []
+
         for path in files:
             print(f"Verifying: {path.name}", flush=True)
-            verify_video(path)
+
+            metadata = verify_media(path, media_type)
+
+            if media_type == "audio":
+                path = normalize_audio(path, metadata)
+
+            verified_files.append(path)
+
+        files = verified_files
 
         completed = []
 
@@ -293,7 +546,7 @@ def download(url, filename=None):
             else:
                 stem = safe_stem(path.stem)
 
-            destination = publish_video(path, stem)
+            destination = publish_media(path, stem)
 
             completed.append(destination)
             print(f"Completed: {destination}", flush=True)
@@ -303,10 +556,10 @@ def download(url, filename=None):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Download a video using yt-dlp or gallery-dl."
+        description="Download media using yt-dlp or gallery-dl."
     )
 
-    parser.add_argument("url", help="Video or Twitter/X post URL")
+    parser.add_argument("url", help="Media or Twitter/X post URL")
     parser.add_argument(
         "--filename",
         help="Optional custom output filename",
