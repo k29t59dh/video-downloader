@@ -36,6 +36,7 @@ from app.downloader import (
 )
 
 from app.jobs import JobStore, JobError
+from app.cookies import CookieStore, CookieError
 
 
 MAX_URL_LENGTH = 8192
@@ -182,6 +183,7 @@ def create_app(
     """Create the Flask application."""
 
     store = JobStore(state_dir)
+    cookie_store = CookieStore(store.state_dir.parent)
 
     downloads = Path(
         download_dir if download_dir is not None
@@ -275,6 +277,9 @@ def create_app(
 
     @app.before_request
     def protect_requests():
+        if request.endpoint == "install_cookies":
+            request.max_content_length = 1024 * 1024
+
         if request.method in {
             "POST", "PUT", "PATCH", "DELETE"
         }:
@@ -409,6 +414,41 @@ def create_app(
     def logout():
         session.clear()
         return redirect(url_for("login"))
+
+    @app.errorhandler(CookieError)
+    def cookie_error(error):
+        return jsonify(error=str(error)), 400
+
+    @app.get("/api/cookies")
+    @authenticated
+    def list_cookies():
+        return jsonify(
+            services=cookie_store.list_services()
+        )
+
+    @app.post("/api/cookies/<service>")
+    @authenticated
+    def install_cookies(service):
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify(
+                error="Expected a cookie file."
+            ), 400
+
+        result = cookie_store.install(
+            service,
+            data.get("content"),
+        )
+
+        return jsonify(result)
+
+    @app.delete("/api/cookies/<service>")
+    @authenticated
+    def remove_cookies(service):
+        return jsonify(
+            cookie_store.remove(service)
+        )
 
     @app.get("/healthz")
     def health():

@@ -496,3 +496,169 @@ if (window.location.search) {
 }
 
 refresh();
+
+
+
+// Cookie management. File contents are submitted only
+// following an explicit user-initiated upload.
+
+const cookieSettings = document.getElementById("cookie-settings");
+const cookieServices = document.getElementById("cookie-services");
+const cookieMessage = document.getElementById("cookie-message");
+
+let cookieBusy = false;
+
+
+function cookiePath(service) {
+    return "/api/cookies/" + encodeURIComponent(service);
+}
+
+
+function renderCookieServices(services) {
+    cookieServices.replaceChildren();
+
+    for (const service of services) {
+        const row = element("div", "cookie-service");
+        const heading = element("h3", "", service.label);
+
+        const status = element(
+            "p",
+            "cookie-status" + (service.installed ? " installed" : ""),
+            service.installed
+                ? "Cookie file installed"
+                : "No cookies installed"
+        );
+
+        const modified = element(
+            "p",
+            "job-meta",
+            service.modified_at
+                ? "Last updated: " + localTime(service.modified_at)
+                : "Anonymous downloads enabled."
+        );
+
+        const picker = document.createElement("input");
+
+        picker.type = "file";
+        picker.accept = ".txt,text/plain";
+        picker.hidden = true;
+
+        const upload = element(
+            "button",
+            "",
+            service.installed
+                ? "Replace cookies"
+                : "Upload cookies"
+        );
+
+        upload.type = "button";
+
+        upload.addEventListener("click", () => picker.click());
+
+        picker.addEventListener("change", async () => {
+            const file = picker.files[0];
+
+            if (!file || cookieBusy) return;
+
+            if (file.size > 128 * 1024) {
+                message(
+                    cookieMessage,
+                    "Cookie file exceeds 128 KiB.",
+                    true
+                );
+
+                picker.value = "";
+                return;
+            }
+
+            cookieBusy = true;
+            upload.disabled = true;
+
+            try {
+                const result = await api(
+                    cookiePath(service.service),
+                    "POST",
+                    {content: await file.text()}
+                );
+
+                let description =
+                    `${service.label}: ${result.accepted} cookies installed.`;
+
+                if (result.discarded) {
+                    description +=
+                        ` ${result.discarded} unrelated cookies discarded.`;
+                }
+
+                await refreshCookies();
+
+                message(cookieMessage, description);
+            } catch (error) {
+                message(cookieMessage, error.message, true);
+            } finally {
+                cookieBusy = false;
+                upload.disabled = false;
+                picker.value = "";
+            }
+        });
+
+        const actions = element("div", "job-actions");
+        actions.append(upload, picker);
+
+        if (service.installed) {
+            const remove = element("button", "", "Remove");
+            remove.type = "button";
+
+            remove.addEventListener("click", async () => {
+                if (cookieBusy) return;
+
+                if (!window.confirm(
+                    `Remove ${service.label} authentication cookies?`
+                )) return;
+
+                cookieBusy = true;
+                remove.disabled = true;
+
+                try {
+                    await api(
+                        cookiePath(service.service),
+                        "DELETE"
+                    );
+
+                    await refreshCookies();
+
+                    message(
+                        cookieMessage,
+                        `${service.label} cookies removed.`
+                    );
+                } catch (error) {
+                    message(cookieMessage, error.message, true);
+                } finally {
+                    cookieBusy = false;
+                    remove.disabled = false;
+                }
+            });
+
+            actions.append(remove);
+        }
+
+        row.append(heading, status, modified, actions);
+        cookieServices.append(row);
+    }
+}
+
+
+async function refreshCookies() {
+    const result = await api("/api/cookies");
+    renderCookieServices(result.services);
+}
+
+
+cookieSettings.addEventListener("toggle", async () => {
+    if (!cookieSettings.open || cookieBusy) return;
+
+    try {
+        await refreshCookies();
+    } catch (error) {
+        message(cookieMessage, error.message, true);
+    }
+});

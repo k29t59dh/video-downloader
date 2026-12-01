@@ -331,3 +331,40 @@ footer {
         padding: 16px;
     }
 }
+
+
+
+/* Authentication cookie management */
+
+.cookie-settings {
+    margin-top: 16px;
+    padding: 14px 20px;
+}
+
+.cookie-settings > summary {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--foreground);
+}
+
+.cookie-description {
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.cookie-service {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.cookie-status {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.cookie-status.installed {
+    color: var(--success);
+}
