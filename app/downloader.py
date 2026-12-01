@@ -1,0 +1,333 @@
+"""Video download engine for yt-dlp and gallery-dl."""
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+
+from pathlib import Path
+from urllib.parse import urlsplit
+
+
+CONFIG_DIR = Path(os.environ.get("CONFIG_DIR", "/config"))
+DOWNLOAD_DIR = Path(os.environ.get("DOWNLOAD_DIR", "/downloads"))
+STAGING_DIR = Path(
+    os.environ.get(
+        "STAGING_DIR",
+        str(DOWNLOAD_DIR / ".tmp" / "video-downloader"),
+    )
+)
+
+TWITTER_HOSTS = {
+    "twitter.com",
+    "www.twitter.com",
+    "mobile.twitter.com",
+    "x.com",
+    "www.x.com",
+    "mobile.x.com",
+}
+
+
+class DownloadError(RuntimeError):
+    """A download could not be completed."""
+
+
+def select_engine(url):
+    """Validate the URL and select a download engine."""
+
+    parsed = urlsplit(url)
+
+    if parsed.scheme not in ("http", "https"):
+        raise DownloadError("Only HTTP and HTTPS URLs are supported.")
+
+    if not parsed.hostname:
+        raise DownloadError("Invalid URL.")
+
+    if parsed.username or parsed.password:
+        raise DownloadError("URLs containing credentials are not supported.")
+
+    hostname = parsed.hostname.lower()
+
+    if hostname in TWITTER_HOSTS:
+        if not re.fullmatch(
+            r"/(?:[^/]+/status|i/web/status)/\d+(?:/video/\d+)?/?",
+            parsed.path,
+        ):
+            raise DownloadError(
+                "A Twitter/X URL must identify an individual post."
+            )
+
+        return "gallery-dl"
+
+    return "yt-dlp"
+
+
+def safe_stem(filename):
+    """Produce a safe, portable filename without its MP4 extension."""
+
+    filename = filename.strip()
+
+    if filename.lower().endswith(".mp4"):
+        filename = filename[:-4]
+
+    filename = re.sub(r'[/\\:*?"<>|\x00-\x1f\x7f]', "_", filename)
+    filename = filename.strip(" .")
+
+    if not filename:
+        raise DownloadError("Invalid output filename.")
+
+    if len(filename.encode("utf-8")) > 200:
+        filename = filename.encode("utf-8")[:200].decode(
+            "utf-8", errors="ignore"
+        )
+
+    return filename
+
+
+def copy_cookies(engine, job_dir, url):
+    """Create a private working copy of applicable cookies."""
+
+    hostname = urlsplit(url).hostname.lower()
+
+    if engine == "gallery-dl":
+        cookie_name = "twitter.txt"
+    elif (
+        hostname == "youtu.be"
+        or hostname == "youtube.com"
+        or hostname.endswith(".youtube.com")
+    ):
+        cookie_name = "youtube.txt"
+    else:
+        return None
+
+    source = CONFIG_DIR / "cookies" / cookie_name
+
+    if not source.is_file():
+        return None
+
+    destination = job_dir / "cookies.txt"
+
+    shutil.copyfile(source, destination)
+    destination.chmod(0o600)
+
+    return destination
+
+
+def build_command(engine, url, media_dir, cookies):
+    """Construct the appropriate downloader command."""
+
+    if engine == "gallery-dl":
+        command = [
+            "gallery-dl",
+            "--config-ignore",
+            "--directory", str(media_dir),
+            "--option", "extractor.twitter.videos=true",
+            "--option", "extractor.twitter.tweet-endpoint=restid",
+            "--filter", "extension == 'mp4'",
+        ]
+
+    else:
+        command = [
+            "yt-dlp",
+            "--ignore-config",
+            "--no-js-runtimes",
+            "--js-runtimes", "quickjs:/usr/bin/qjs",
+            "--no-playlist",
+            "--max-downloads", "1",
+            "--no-simulate",
+            "--newline",
+            "--format-sort-force",
+            "-f",
+            (
+                "bv*[ext=mp4][vcodec!*=av01]"
+                "[acodec~='^(none|mp4a|aac)']"
+                "+ba[ext=m4a]"
+                "/b[ext=mp4][vcodec!*=av01]"
+                "[acodec~='^(mp4a|aac)']"
+            ),
+            "-S", "res,vcodec:h265,acodec:aac",
+            "--merge-output-format", "mp4",
+            "--remux-video", "mp4",
+            "--embed-subs",
+            "--sub-langs", "en.*",
+            "-o", str(media_dir / "%(title).180B.%(ext)s"),
+        ]
+
+    if cookies is not None:
+        command.extend(["--cookies", str(cookies)])
+
+    command.extend(["--", url])
+
+    return command
+
+
+def verify_video(path):
+    """Verify that a file contains a readable video stream."""
+
+    result = subprocess.run(
+        [
+            "ffprobe",
+            "-v", "error",
+            "-show_streams",
+            "-show_format",
+            "-of", "json",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+
+    metadata = json.loads(result.stdout)
+
+    video_streams = [
+        stream
+        for stream in metadata.get("streams", [])
+        if stream.get("codec_type") == "video"
+        and not stream.get("disposition", {}).get("attached_pic")
+    ]
+
+    if not video_streams:
+        raise DownloadError(f"No video stream found: {path.name}")
+
+    if any(stream.get("codec_name") == "av1" for stream in video_streams):
+        raise DownloadError(f"AV1 video is not supported: {path.name}")
+
+    return metadata
+
+
+def publish_video(source, stem):
+    """Publish a completed video without overwriting another file."""
+
+    source.chmod(0o644)
+
+    for number in range(1, 10000):
+        suffix = "" if number == 1 else f" ({number})"
+        destination = DOWNLOAD_DIR / f"{stem}{suffix}.mp4"
+
+        try:
+            os.link(source, destination)
+        except FileExistsError:
+            continue
+
+        return destination
+
+    raise DownloadError("Unable to find an available output filename.")
+
+
+def download(url, filename=None):
+    """Download and publish videos from an individual URL."""
+
+    engine = select_engine(url)
+
+    custom_stem = safe_stem(filename) if filename else None
+
+    DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    STAGING_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+
+    if DOWNLOAD_DIR.stat().st_dev != STAGING_DIR.stat().st_dev:
+        raise DownloadError(
+            "Download and staging directories must share a filesystem."
+        )
+
+    print(f"Download engine: {engine}", flush=True)
+
+    with tempfile.TemporaryDirectory(
+        prefix="job-", dir=STAGING_DIR
+    ) as temporary_directory:
+
+        job_dir = Path(temporary_directory)
+        media_dir = job_dir / "media"
+        media_dir.mkdir(mode=0o700)
+
+        cookies = copy_cookies(engine, job_dir, url)
+
+        print(
+            "Authentication: cookies" if cookies else "Authentication: anonymous",
+            flush=True,
+        )
+
+        command = build_command(engine, url, media_dir, cookies)
+
+        result = subprocess.run(command, cwd=media_dir)
+
+        # yt-dlp uses exit code 101 when its download limit is reached.
+        accepted_codes = (0, 101) if engine == "yt-dlp" else (0,)
+
+        if result.returncode not in accepted_codes:
+            raise DownloadError(
+                f"{engine} exited with code {result.returncode}."
+            )
+
+        files = sorted(
+            path
+            for path in media_dir.iterdir()
+            if path.is_file()
+            and not path.is_symlink()
+            and path.suffix.lower() == ".mp4"
+        )
+
+        if not files:
+            raise DownloadError("No MP4 video was downloaded.")
+
+        if engine == "yt-dlp" and len(files) != 1:
+            raise DownloadError("Expected exactly one downloaded video.")
+
+        # Validate every file before publishing any of them.
+        for path in files:
+            print(f"Verifying: {path.name}", flush=True)
+            verify_video(path)
+
+        completed = []
+
+        for number, path in enumerate(files, start=1):
+            if custom_stem:
+                stem = custom_stem
+
+                if len(files) > 1:
+                    stem = f"{stem} - {number:02d}"
+            else:
+                stem = safe_stem(path.stem)
+
+            destination = publish_video(path, stem)
+
+            completed.append(destination)
+            print(f"Completed: {destination}", flush=True)
+
+        return completed
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Download a video using yt-dlp or gallery-dl."
+    )
+
+    parser.add_argument("url", help="Video or Twitter/X post URL")
+    parser.add_argument(
+        "--filename",
+        help="Optional custom output filename",
+    )
+
+    args = parser.parse_args()
+
+    os.umask(0o077)
+
+    try:
+        download(args.url, args.filename)
+    except (
+        DownloadError,
+        OSError,
+        ValueError,
+        subprocess.SubprocessError,
+    ) as error:
+        parser.exit(1, f"Error: {error}\n")
+    except KeyboardInterrupt:
+        parser.exit(130, "\nDownload interrupted.\n")
+
+
+if __name__ == "__main__":
+    main()

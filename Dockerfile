@@ -32,8 +32,10 @@ RUN python -m pip install -r requirements.txt \
 RUN mkdir -p /config /downloads \
     && chown 99:100 /config /downloads
 
+COPY --chown=99:100 app/ /app/app/
+
 USER 99:100
 
 EXPOSE 8895
 
-CMD ["python", "--version"]
+CMD ["python", "-m", "app.downloader", "--help"]
