@@ -238,5 +238,138 @@ Path(sys.argv[1]).write_text(
         self.assertEqual(self.store.list_jobs(), [])
 
 
+
+class ProcessGroupTests(unittest.TestCase):
+
+    def test_exited_leader_permission_race(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = 0
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=[
+                PermissionError(),
+                ProcessLookupError(),
+            ],
+        ) as killpg:
+            self.assertFalse(
+                signal_process_group(process, signal.SIGTERM)
+            )
+
+        self.assertEqual(killpg.call_count, 2)
+        process.poll.assert_called_once()
+
+    def test_surviving_descendants(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = 0
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=[PermissionError(), None],
+        ) as killpg:
+            self.assertTrue(
+                signal_process_group(process, signal.SIGTERM)
+            )
+
+        self.assertEqual(killpg.call_count, 2)
+
+    def test_genuine_permission_error(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = None
+
+        import subprocess
+        process.wait.side_effect = subprocess.TimeoutExpired(
+            cmd="test",
+            timeout=0.25,
+        )
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=PermissionError(),
+        ):
+            with self.assertRaises(PermissionError):
+                signal_process_group(process, signal.SIGTERM)
+
+    def test_permission_error_after_reaping(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = 0
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=[
+                PermissionError(),
+                PermissionError(),
+            ],
+        ):
+            with self.assertRaises(PermissionError):
+                signal_process_group(process, signal.SIGTERM)
+
+
+    def test_leader_exit_in_progress(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = None
+        process.wait.return_value = -15
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=[
+                PermissionError(),
+                ProcessLookupError(),
+            ],
+        ) as killpg:
+            self.assertFalse(
+                signal_process_group(process, signal.SIGTERM)
+            )
+
+        process.wait.assert_called_once_with(timeout=0.25)
+        self.assertEqual(killpg.call_count, 2)
+
+    def test_leader_exit_with_surviving_descendants(self):
+        import signal
+        from unittest.mock import Mock, patch
+        from app.worker import signal_process_group
+
+        process = Mock()
+        process.pid = 12345
+        process.poll.return_value = None
+        process.wait.return_value = -15
+
+        with patch(
+            "app.worker.os.killpg",
+            side_effect=[PermissionError(), None],
+        ) as killpg:
+            self.assertTrue(
+                signal_process_group(process, signal.SIGTERM)
+            )
+
+        process.wait.assert_called_once_with(timeout=0.25)
+        self.assertEqual(killpg.call_count, 2)
+
+
 if __name__ == "__main__":
     unittest.main()

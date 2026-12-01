@@ -137,12 +137,39 @@ def exclusive_lock(path):
         os.close(descriptor)
 
 
+def signal_process_group(process, sig):
+    """Signal a process group, handling macOS exit races."""
+
+    try:
+        os.killpg(process.pid, sig)
+        return True
+
+    except ProcessLookupError:
+        return False
+
+    except PermissionError as error:
+        # macOS can report EPERM while a process is
+        # exiting, before waitpid can reap its status.
+        if process.poll() is None:
+            try:
+                process.wait(timeout=0.25)
+            except subprocess.TimeoutExpired:
+                raise error from None
+
+        # The leader has now been reaped. Descendants
+        # may still exist, so retry the group signal.
+        try:
+            os.killpg(process.pid, sig)
+            return True
+
+        except ProcessLookupError:
+            return False
+
+
 def terminate_process_group(process, grace=TERMINATION_GRACE):
     """Terminate a downloader and its descendant processes."""
 
-    try:
-        os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
+    if not signal_process_group(process, signal.SIGTERM):
         process.wait()
         return
 
@@ -151,18 +178,13 @@ def terminate_process_group(process, grace=TERMINATION_GRACE):
     while time.monotonic() < deadline:
         process.poll()
 
-        try:
-            os.killpg(process.pid, 0)
-        except ProcessLookupError:
+        if not signal_process_group(process, 0):
             break
 
         time.sleep(0.1)
 
     else:
-        try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
-            pass
+        signal_process_group(process, signal.SIGKILL)
 
     process.wait()
 
@@ -415,10 +437,11 @@ class DownloadWorker:
                     if buffer:
                         handle_line(buffer)
 
-                if error is not None:
-                    terminate_process_group(process)
-                else:
-                    process.wait()
+                terminate_process_group(process)
+                process.stdout.close()
+
+                returncode = process.returncode
+                process = None
 
                 if result_path.is_file():
                     outputs = json.loads(
@@ -444,7 +467,7 @@ class DownloadWorker:
                 elif error is None:
                     error = last_error or (
                         "Download process exited with code "
-                        f"{process.returncode}."
+                        f"{returncode}."
                     )
 
         except Exception as exception:
@@ -453,10 +476,11 @@ class DownloadWorker:
 
         finally:
             if process is not None:
-                terminate_process_group(process)
-
-                if process.stdout is not None:
-                    process.stdout.close()
+                try:
+                    terminate_process_group(process)
+                finally:
+                    if process.stdout is not None:
+                        process.stdout.close()
 
             if directory.is_dir() and not directory.is_symlink():
                 shutil.rmtree(directory)
