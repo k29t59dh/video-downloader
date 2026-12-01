@@ -21,6 +21,7 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             -t ghcr.io/k29t59dh/video-downloader:dev .
 
       - name: Verify installed components
@@ -41,12 +42,26 @@ jobs:
               echo "=== JavaScript execution ==="
               qjs -e "console.log(1+1)"
 
+              echo "=== Browser impersonation ==="
+              python -c "import curl_cffi; print(curl_cffi.__version__)"
+              yt-dlp --list-impersonate-targets
+
+              echo "=== Application import ==="
+              python -c "from app.downloader import select_media, download"
+
               echo "=== Python dependencies ==="
               python -m pip check
 
               echo "=== Runtime identity ==="
               id
             '
+
+      - name: Run application regression tests
+        run: |
+          docker run --rm \
+            -v "${GITHUB_WORKSPACE}/tests:/app/tests:ro" \
+            ghcr.io/k29t59dh/video-downloader:dev \
+            python -m unittest discover -s tests -v
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
