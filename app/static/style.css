@@ -368,3 +368,84 @@ footer {
 .cookie-status.installed {
     color: var(--success);
 }
+
+
+/* Compact download history */
+
+#history-section {
+    border: 0;
+    padding: 0;
+}
+
+.history-summary {
+    color: var(--foreground);
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.history-summary .count {
+    margin-left: 8px;
+    font-weight: 400;
+}
+
+.history-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin: 6px 0 10px;
+}
+
+#history-message:not([hidden]) {
+    margin: 6px 0 10px;
+}
+
+a.job-url {
+    display: block;
+    color: var(--muted);
+}
+
+a.job-url:hover {
+    color: var(--accent);
+}
+
+.job.compact {
+    padding: 9px 12px;
+    border-radius: 8px;
+}
+
+.job.compact h3 {
+    font-size: 14px;
+}
+
+.job.compact .job-url,
+.job.compact .job-meta {
+    margin-top: 2px;
+}
+
+.job.compact .job-actions {
+    margin-top: 5px;
+    gap: 8px;
+}
+
+.job.compact button {
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
+.job.compact .job-files {
+    margin-top: 3px;
+    gap: 2px;
+}
+
+.job.compact details {
+    margin-top: 5px;
+    padding-top: 4px;
+    border-top: 0;
+}
+
+.job.compact .remove-job {
+    margin-left: auto;
+}
+
+#history-jobs {
+    gap: 6px;
+}

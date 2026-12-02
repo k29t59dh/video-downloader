@@ -183,6 +183,110 @@ class JobStore:
 
         return [self.decode(row) for row in rows]
 
+    def list_for_web(self, history_limit=100):
+        """Return all active jobs and the most recent history."""
+
+        history_limit = max(1, min(int(history_limit), 1000))
+
+        with self.connection() as connection:
+            connection.execute("BEGIN")
+
+            active = connection.execute("""
+                SELECT * FROM jobs
+                WHERE status IN ('queued', 'running')
+                ORDER BY created_at DESC, rowid DESC
+            """).fetchall()
+
+            history = connection.execute("""
+                SELECT * FROM jobs
+                WHERE status IN ('completed', 'failed', 'cancelled')
+                ORDER BY finished_at DESC, rowid DESC
+                LIMIT ?
+            """, (history_limit,)).fetchall()
+
+            total = connection.execute("""
+                SELECT COUNT(*) FROM jobs
+                WHERE status IN ('completed', 'failed', 'cancelled')
+            """).fetchone()[0]
+
+        return {
+            "jobs": [
+                self.decode(row)
+                for row in (*active, *history)
+            ],
+            "history_total": total,
+        }
+
+    def remove_history(self, job_id=None):
+        """Remove terminal jobs and their logs, never media files."""
+
+        with self.connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+
+            if job_id is not None:
+                row = connection.execute("""
+                    SELECT id, status FROM jobs WHERE id = ?
+                """, (job_id,)).fetchone()
+
+                if row is None:
+                    raise JobError("Job not found.")
+
+                if row["status"] not in TERMINAL_STATES:
+                    raise JobError("Cannot remove an active job.")
+
+                connection.execute("""
+                    UPDATE jobs SET retry_of = NULL
+                    WHERE retry_of = ?
+                """, (job_id,))
+
+                connection.execute("""
+                    DELETE FROM jobs WHERE id = ?
+                """, (job_id,))
+
+                removed = [job_id]
+
+            else:
+                rows = connection.execute("""
+                    SELECT id FROM jobs
+                    WHERE status IN (
+                        'completed', 'failed', 'cancelled'
+                    )
+                """).fetchall()
+
+                removed = [row["id"] for row in rows]
+
+                connection.execute("""
+                    UPDATE jobs SET retry_of = NULL
+                    WHERE retry_of IN (
+                        SELECT id FROM jobs
+                        WHERE status IN (
+                            'completed', 'failed', 'cancelled'
+                        )
+                    )
+                """)
+
+                connection.execute("""
+                    DELETE FROM jobs
+                    WHERE status IN (
+                        'completed', 'failed', 'cancelled'
+                    )
+                """)
+
+        log_cleanup_errors = 0
+
+        for removed_id in removed:
+            try:
+                (self.log_dir / f"{removed_id}.log").unlink(
+                    missing_ok=True
+                )
+            except OSError:
+                log_cleanup_errors += 1
+
+        return {
+            "removed": len(removed),
+            "log_cleanup_errors": log_cleanup_errors,
+        }
+
     def claim_next(self):
         """Atomically claim the oldest queued job."""
 
@@ -304,7 +408,11 @@ class JobStore:
             if result.rowcount != 1:
                 raise JobError("Job is not running.")
 
-        return self.get(job_id)
+            finished = connection.execute("""
+                SELECT * FROM jobs WHERE id = ?
+            """, (job_id,)).fetchone()
+
+        return self.decode(finished)
 
     def request_cancel(self, job_id):
         """Cancel a queued job or signal an active job."""
@@ -350,21 +458,42 @@ class JobStore:
     def retry(self, job_id):
         """Create a new job from a failed or cancelled job."""
 
-        original = self.get(job_id)
+        new_id = uuid.uuid4().hex
 
-        if original is None:
-            raise JobError("Job not found.")
+        with self.connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
 
-        if original["status"] not in {"failed", "cancelled"}:
-            raise JobError(
-                "Only failed or cancelled jobs can be retried."
-            )
+            original = connection.execute("""
+                SELECT * FROM jobs WHERE id = ?
+            """, (job_id,)).fetchone()
 
-        return self.submit(
-            original["url"],
-            original["filename"],
-            retry_of=job_id,
-        )
+            if original is None:
+                raise JobError("Job not found.")
+
+            if original["status"] not in {"failed", "cancelled"}:
+                raise JobError(
+                    "Only failed or cancelled jobs can be retried."
+                )
+
+            connection.execute("""
+                INSERT INTO jobs (
+                    id, url, filename, status,
+                    created_at, retry_of
+                )
+                VALUES (?, ?, ?, 'queued', ?, ?)
+            """, (
+                new_id,
+                original["url"],
+                original["filename"],
+                timestamp(),
+                job_id,
+            ))
+
+            result = connection.execute("""
+                SELECT * FROM jobs WHERE id = ?
+            """, (new_id,)).fetchone()
+
+        return self.decode(result)
 
     def recover_interrupted(self):
         """Mark previously running jobs as interrupted.

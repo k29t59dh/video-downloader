@@ -5,6 +5,7 @@ import getpass
 import hmac
 import json
 import os
+import re
 import secrets
 import tempfile
 
@@ -218,6 +219,20 @@ def create_app(
         MAX_CONTENT_LENGTH=32768,
     )
 
+    @app.context_processor
+    def build_information():
+        revision = os.environ.get(
+            "BUILD_REVISION", ""
+        ).strip().lower()
+
+        if not re.fullmatch(r"[0-9a-f]{40}", revision):
+            revision = None
+
+        return {
+            "build_revision": revision,
+            "build_short": revision[:7] if revision else None,
+        }
+
     def prefill_url():
         url = request.args.get("url", "").strip()
 
@@ -347,7 +362,7 @@ def create_app(
             })
 
         result["log_available"] = (
-            store.log_path(job["id"]).is_file()
+            (store.log_dir / f'{job["id"]}.log').is_file()
         )
 
         return result
@@ -479,12 +494,26 @@ def create_app(
     @app.get("/api/jobs")
     @authenticated
     def list_jobs():
+        result = store.list_for_web()
+
         return jsonify(
             jobs=[
                 public_job(job)
-                for job in store.list_jobs()
-            ]
+                for job in result["jobs"]
+            ],
+            history_total=result["history_total"],
         )
+
+    @app.delete("/api/jobs/history")
+    @authenticated
+    def clear_history():
+        return jsonify(store.remove_history())
+
+    @app.delete("/api/jobs/<job_id>")
+    @authenticated
+    def remove_job(job_id):
+        require_job(job_id)
+        return jsonify(store.remove_history(job_id))
 
     @app.post("/api/jobs")
     @authenticated

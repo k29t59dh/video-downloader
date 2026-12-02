@@ -1,6 +1,10 @@
 FROM python:3.13-slim-trixie
 
-LABEL org.opencontainers.image.title="Video Downloader" \
+ARG BUILD_REVISION=unknown
+ENV BUILD_REVISION=${BUILD_REVISION}
+
+LABEL org.opencontainers.image.revision="${BUILD_REVISION}" \
+      org.opencontainers.image.title="Video Downloader" \
       org.opencontainers.image.description="Self-hosted video downloader" \
       org.opencontainers.image.source="https://github.com/k29t59dh/video-downloader" \
       org.opencontainers.image.licenses="AGPL-3.0-only"

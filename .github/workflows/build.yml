@@ -21,7 +21,7 @@ jobs:
       - name: Build Docker image
         run: |
           docker build \
-            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --build-arg "BUILD_REVISION=${GITHUB_SHA}" \
             -t ghcr.io/k29t59dh/video-downloader:dev .
 
       - name: Verify installed components

@@ -31,6 +31,15 @@
                target="_blank" rel="noopener noreferrer">
                 Source code
             </a>
+            {% if build_revision %}
+            <a href="https://github.com/k29t59dh/video-downloader/commit/{{ build_revision }}"
+               target="_blank" rel="noopener noreferrer"
+               title="{{ build_revision }}">
+                Build {{ build_short }}
+            </a>
+            {% else %}
+            <span>Local build</span>
+            {% endif %}
             <span>AGPL-3.0</span>
         </footer>
     </main>

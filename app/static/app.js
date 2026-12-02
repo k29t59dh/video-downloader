@@ -14,6 +14,11 @@ const connectionStatus = document.getElementById("connection-status");
 const activeList = document.getElementById("active-jobs");
 const historyList = document.getElementById("history-jobs");
 
+const clearHistory = document.getElementById("clear-history");
+const historyMessage = document.getElementById("history-message");
+
+let historyBusy = false;
+
 const cards = new Map();
 
 let refreshing = false;
@@ -94,9 +99,9 @@ function localTime(value) {
 
 
 function jobTitle(job) {
-    if (job.filename) return job.filename;
-
     if (job.outputs.length) return job.outputs[0];
+
+    if (job.filename) return job.filename;
 
     try {
         return new URL(job.url).hostname;
@@ -110,6 +115,18 @@ function displayURL(value) {
     // Avoid displaying query tokens in the compact history view.
     try {
         const url = new URL(value);
+        const host = url.hostname.toLowerCase();
+        const video = url.searchParams.get("v");
+
+        if (
+            (host === "youtube.com" ||
+             host.endsWith(".youtube.com")) &&
+            url.pathname === "/watch" &&
+            video && /^[A-Za-z0-9_-]{11}$/.test(video)
+        ) {
+            return url.hostname + "/watch?v=" + video;
+        }
+
         return url.hostname + url.pathname;
     } catch {
         return value;
@@ -194,7 +211,9 @@ function createCard(job) {
 
     heading.append(title, status);
 
-    const url = element("p", "job-url");
+    const url = element("a", "job-url");
+    url.target = "_blank";
+    url.rel = "noopener noreferrer";
     const meta = element("p", "job-meta");
     const progress = element("progress");
 
@@ -247,7 +266,33 @@ function updateCard(card, job) {
         cancelled: "Cancelled",
     };
 
-    card.title.textContent = jobTitle(job);
+    const terminal = !["queued", "running"].includes(job.status);
+
+    card.root.classList.toggle("compact", terminal);
+
+    const titleText = jobTitle(job);
+    const mainFile = (job.files || []).find(file =>
+        file.name === titleText && file.available && file.url
+    );
+
+    const titleSignature = JSON.stringify([
+        titleText, mainFile ? mainFile.url : null
+    ]);
+
+    if (card.titleSignature !== titleSignature) {
+        card.title.replaceChildren();
+
+        if (mainFile) {
+            const link = element("a", "", titleText);
+            link.href = mainFile.url;
+            link.download = "";
+            card.title.append(link);
+        } else {
+            card.title.textContent = titleText;
+        }
+
+        card.titleSignature = titleSignature;
+    }
 
     card.status.className = "job-status " + job.status;
     card.status.textContent = job.cancel_requested &&
@@ -256,6 +301,18 @@ function updateCard(card, job) {
         : (labels[job.status] || job.status);
 
     card.url.textContent = displayURL(job.url);
+
+    try {
+        const source = new URL(job.url);
+
+        if (["http:", "https:"].includes(source.protocol)) {
+            card.url.href = source.href;
+        } else {
+            card.url.removeAttribute("href");
+        }
+    } catch {
+        card.url.removeAttribute("href");
+    }
 
     card.meta.textContent = localTime(
         job.finished_at || job.created_at
@@ -292,6 +349,9 @@ function updateCard(card, job) {
         card.files.replaceChildren();
 
         for (const file of job.files || []) {
+            // The primary output is already linked in the title.
+            if (mainFile && file.name === mainFile.name) continue;
+
             if (file.available && file.url) {
                 const link = element("a", "", file.name);
 
@@ -304,7 +364,9 @@ function updateCard(card, job) {
                     element(
                         "span",
                         "unavailable",
-                        file.name + " — no longer available"
+                        file.name === titleText
+                            ? "File no longer available"
+                            : file.name + " — no longer available"
                     )
                 );
             }
@@ -338,6 +400,18 @@ function updateCard(card, job) {
             );
         }
 
+        if (terminal) {
+            const remove = element("button", "remove-job", "Remove");
+            remove.type = "button";
+            remove.title = "Remove history entry, keeping media files";
+
+            remove.addEventListener("click", () => {
+                deleteHistory(job, remove);
+            });
+
+            card.actions.append(remove);
+        }
+
         card.actionSignature = actionSignature;
     }
 
@@ -357,7 +431,54 @@ function updateCard(card, job) {
 }
 
 
-function renderJobs(jobs) {
+async function deleteHistory(job, button) {
+    if (historyBusy) return;
+
+    if (!job && !window.confirm(
+        "Clear all download history? Downloaded media files " +
+        "and active downloads will not be affected."
+    )) return;
+
+    historyBusy = true;
+    button.disabled = true;
+    message(historyMessage, "");
+
+    try {
+        const result = await api(
+            job ? jobPath(job) : "/api/jobs/history",
+            "DELETE"
+        );
+
+        let description =
+            `${result.removed} history ${result.removed === 1
+                ? "entry" : "entries"} removed.`;
+
+        if (result.log_cleanup_errors) {
+            description += " Some diagnostic logs could not be removed.";
+        }
+
+        message(
+            historyMessage,
+            description,
+            !!result.log_cleanup_errors
+        );
+
+        await refresh();
+    } catch (error) {
+        message(historyMessage, error.message, true);
+    } finally {
+        historyBusy = false;
+        button.disabled = false;
+        await refresh();
+    }
+}
+
+clearHistory.addEventListener("click", () => {
+    deleteHistory(null, clearHistory);
+});
+
+
+function renderJobs(jobs, historyTotal) {
     const active = jobs.filter(job =>
         ["running", "queued"].includes(job.status)
     );
@@ -409,7 +530,12 @@ function renderJobs(jobs) {
     document.getElementById("history-empty").hidden = !!history.length;
 
     document.getElementById("active-count").textContent = active.length;
-    document.getElementById("history-count").textContent = history.length;
+    document.getElementById("history-count").textContent =
+        historyTotal > history.length
+            ? `${history.length} of ${historyTotal}`
+            : history.length;
+
+    clearHistory.disabled = historyBusy || !historyTotal;
 }
 
 
@@ -430,7 +556,7 @@ async function refresh() {
     try {
         const result = await api("/api/jobs");
 
-        renderJobs(result.jobs);
+        renderJobs(result.jobs, result.history_total);
 
         message(connectionStatus, "");
     } catch (error) {

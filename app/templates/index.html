@@ -68,14 +68,23 @@
     <p id="active-empty" class="empty">No active downloads.</p>
 </section>
 
-<section class="job-section">
-    <div class="section-heading">
-        <h2>History</h2>
-        <span id="history-count" class="count"></span>
+<details id="history-section" class="job-section" open>
+    <summary class="history-summary">
+        History <span id="history-count" class="count"></span>
+    </summary>
+
+    <div class="history-toolbar">
+        <button id="clear-history" type="button" disabled>
+            Clear history
+        </button>
     </div>
+
+    <p id="history-message" class="message"
+       role="status" hidden></p>
+
     <div id="history-jobs" class="job-list"></div>
     <p id="history-empty" class="empty">No download history.</p>
-</section>
+</details>
 
 <noscript>
     <p class="message error">
