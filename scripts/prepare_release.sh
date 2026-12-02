@@ -36,7 +36,7 @@ if docker pull "$TARGET" > "$TEMP/pull.log" 2>&1; then
     echo "Existing release matches candidate."
     echo "Reusing existing published image."
 
-elif grep -qi 'manifest unknown' "$TEMP/pull.log"; then
+elif grep -Eqi "manifest unknown|${TARGET}: not found$" "$TEMP/pull.log"; then
 
     echo "Preparing new permanent release: $TAG"
 

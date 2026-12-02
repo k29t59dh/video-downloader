@@ -141,7 +141,7 @@ jobs:
               > inventory/previous.json
 
             ARGS+=(--previous inventory/previous.json)
-          elif grep -qi 'manifest unknown' inventory/pull.log; then
+          elif grep -Eqi "manifest unknown|${IMAGE}:latest: not found$" inventory/pull.log; then
             echo "No previous stable release."
           else
             cat inventory/pull.log
