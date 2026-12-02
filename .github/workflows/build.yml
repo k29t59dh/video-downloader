@@ -103,6 +103,14 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Verify Debian source availability
+        if: ${{ inputs.fresh_build || github.event_name == 'schedule' }}
+        run: |
+          set -o pipefail
+          python3 scripts/verify_sources.py \
+            inventory/dependencies.json |
+            tee inventory/source-verification.txt
+
       - name: Publish permanent dependency inventory
         shell: bash
         run: |
@@ -129,6 +137,12 @@ jobs:
 
           mkdir -p builds
           cp "$INVENTORY" "builds/${IMAGE_ID#sha256:}.json"
+
+          REPORT="${GITHUB_WORKSPACE}/inventory/source-verification.txt"
+
+          if [ -f "$REPORT" ]; then
+            cp "$REPORT" "builds/${IMAGE_ID#sha256:}.verification.txt"
+          fi
 
           git add builds/
 
