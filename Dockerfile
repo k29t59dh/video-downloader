@@ -1,14 +1,5 @@
 FROM python:3.13-slim-trixie
 
-ARG BUILD_REVISION=unknown
-ENV BUILD_REVISION=${BUILD_REVISION}
-
-LABEL org.opencontainers.image.revision="${BUILD_REVISION}" \
-      org.opencontainers.image.title="Video Downloader" \
-      org.opencontainers.image.description="Self-hosted video downloader" \
-      org.opencontainers.image.source="https://github.com/k29t59dh/video-downloader" \
-      org.opencontainers.image.licenses="AGPL-3.0-only"
-
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -37,6 +28,7 @@ RUN mkdir -p /config /downloads \
     && chown 99:100 /config /downloads
 
 COPY --chown=99:100 app/ /app/app/
+COPY LICENSE /app/LICENSE
 
 USER 99:100
 
@@ -46,3 +38,12 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8895/healthz', timeout=3).close()"]
 
 CMD ["python", "-m", "app.server"]
+
+ARG BUILD_REVISION=unknown
+ENV BUILD_REVISION=${BUILD_REVISION}
+
+LABEL org.opencontainers.image.revision="${BUILD_REVISION}" \
+      org.opencontainers.image.title="Video Downloader" \
+      org.opencontainers.image.description="Self-hosted video downloader" \
+      org.opencontainers.image.source="https://github.com/k29t59dh/video-downloader" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"

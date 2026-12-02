@@ -10,7 +10,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
     <link rel="icon" type="image/svg+xml"
-          href="{{ url_for('static', filename='favicon.svg') }}">
+          href="{{ url_for('static', filename='favicon.svg', v=build_short or 'local') }}">
     {% block scripts %}{% endblock %}
 </head>
 <body>

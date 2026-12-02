@@ -291,6 +291,12 @@ class TrustedHostTests(unittest.TestCase):
 
         self.assertIsNone(app.config["TRUSTED_HOSTS"])
 
+    def test_blank_configuration(self):
+        for value in ("", "   "):
+            with self.subTest(value=value):
+                app = self.application(value)
+                self.assertIsNone(app.config["TRUSTED_HOSTS"])
+
     def test_empty_configuration_rejected(self):
         with self.assertRaises(RuntimeError):
             self.application(" , ")

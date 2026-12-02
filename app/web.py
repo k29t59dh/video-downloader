@@ -261,9 +261,9 @@ def create_app(
             "build_short": revision[:7] if revision else None,
         }
 
-    trusted_hosts = os.environ.get("TRUSTED_HOSTS")
+    trusted_hosts = os.environ.get("TRUSTED_HOSTS", "").strip()
 
-    if trusted_hosts is not None:
+    if trusted_hosts:
         hosts = [
             host.strip()
             for host in trusted_hosts.split(",")

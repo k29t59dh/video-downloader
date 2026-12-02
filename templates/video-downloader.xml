@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Container version="2">
+    <Name>video-downloader</Name>
+    <Repository>ghcr.io/k29t59dh/video-downloader:dev</Repository>
+    <Registry>https://github.com/k29t59dh/video-downloader/pkgs/container/video-downloader</Registry>
+    <Network>bridge</Network>
+    <Privileged>false</Privileged>
+    <Support>https://github.com/k29t59dh/video-downloader/issues</Support>
+    <Project>https://github.com/k29t59dh/video-downloader</Project>
+    <Overview>Lightweight self-hosted video and audio downloader with automatic yt-dlp and gallery-dl selection, persistent download history, authentication cookie monitoring and Apprise notifications. Intended for trusted LAN or VPN access.</Overview>
+    <Category>Downloaders: MediaApp:Other</Category>
+    <WebUI>http://[IP]:[PORT:8895]/</WebUI>
+    <ExtraParams>--init --no-healthcheck --stop-timeout=30 --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+    <Config Name="WebUI Port" Target="8895" Default="8895" Mode="tcp" Description="Host port for the Video Downloader WebUI." Type="Port" Display="always" Required="true" Mask="false">8895</Config>
+    <Config Name="Appdata" Target="/config" Default="/mnt/user/appdata/video-downloader" Mode="rw" Description="Persistent configuration, cookies, database, notification settings and diagnostic logs. Must be writable by UID 99." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/video-downloader</Config>
+    <Config Name="Downloads" Target="/downloads" Default="/mnt/user/downloads/video-downloader" Mode="rw" Description="Destination for completed downloads and temporary staging. Choose a writable share." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/downloads/video-downloader</Config>
+    <Config Name="Timezone" Target="TZ" Default="UTC" Mode="" Description="Container timezone, including automatic authentication testing." Type="Variable" Display="always" Required="false" Mask="false">UTC</Config>
+    <Config Name="Automatic Cookie Testing" Target="COOKIE_TEST_ENABLED" Default="false" Mode="" Description="Enable daily YouTube and Twitter/X authentication testing." Type="Variable" Display="always" Required="false" Mask="false">false</Config>
+    <Config Name="Cookie Testing Time" Target="COOKIE_TEST_TIME" Default="09:00" Mode="" Description="Daily authentication testing time in HH:MM format, using the configured timezone." Type="Variable" Display="always" Required="false" Mask="false">09:00</Config>
+    <Config Name="Allow Browser Cookie Management" Target="ALLOW_COOKIE_MANAGEMENT" Default="false" Mode="" Description="Enables uploading, replacing, removing and restoring authentication cookies through the WebUI. Disabled by default. Enable only when accessing the WebUI over trusted HTTPS. Authentication cookies uploaded over HTTP are transmitted unencrypted and could be intercepted, potentially allowing unauthorized access to your accounts." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+    <Config Name="Require Password Authentication" Target="AUTH_REQUIRED" Default="false" Mode="" Description="Require the configured administrator password. Set a password before enabling this option using python -m app.web --set-password inside the container." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+    <Config Name="Secure Session Cookie" Target="SECURE_COOKIE" Default="0" Mode="" Description="Set to 1 only when accessing the WebUI exclusively through trusted HTTPS." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
+    <Config Name="Trusted Hosts" Target="TRUSTED_HOSTS" Default="" Mode="" Description="Optional comma-separated list of allowed HTTP hostnames and IP addresses. Leave blank to disable host restrictions." Type="Variable" Display="advanced" Required="false" Mask="false" />
+    <Config Name="Download Timeout" Target="JOB_TIMEOUT" Default="21600" Mode="" Description="Maximum duration of a download job in seconds." Type="Variable" Display="advanced" Required="false" Mask="false">21600</Config>
+    <Icon>https://raw.githubusercontent.com/k29t59dh/video-downloader/dev/app/static/favicon.svg</Icon>
+    <TemplateURL>https://raw.githubusercontent.com/k29t59dh/video-downloader/dev/templates/video-downloader.xml</TemplateURL>
+</Container>
