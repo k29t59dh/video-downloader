@@ -98,6 +98,64 @@ function localTime(value) {
 }
 
 
+function historyTime(value) {
+    if (!value) return "";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    const now = new Date();
+    const yesterday = new Date(now);
+
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    const time = date.toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+    });
+
+    if (date.toDateString() === now.toDateString()) {
+        return "Today, " + time;
+    }
+
+    if (date.toDateString() === yesterday.toDateString()) {
+        return "Yesterday, " + time;
+    }
+
+    const options = {
+        month: "short",
+        day: "numeric",
+    };
+
+    if (date.getFullYear() !== now.getFullYear()) {
+        options.year = "numeric";
+    }
+
+    return date.toLocaleDateString(undefined, options)
+        + ", " + time;
+}
+
+
+function mediaIcon(job) {
+    if (job.status === "failed") return "file-warning";
+
+    if (job.status === "cancelled") return "file";
+
+    const output = (job.outputs[0] || "").toLowerCase();
+
+    if (/\.(m4a|mp3|flac|aac|opus|ogg|wav|alac|aiff|wma)$/.test(output)) {
+        return "file-audio";
+    }
+
+    if (/\.(mp4|m4v|mkv|mov|webm|avi|ts|mpeg|mpg)$/.test(output)) {
+        return "file-video";
+    }
+
+    return "file";
+}
+
+
 function jobTitle(job) {
     if (job.outputs.length) return job.outputs[0];
 
@@ -211,6 +269,13 @@ function createCard(job) {
 
     heading.append(title, status);
 
+    const mediaBadge = element("span", "media-badge");
+    const mediaGlyph = element("span", "media-glyph");
+
+    mediaBadge.setAttribute("aria-hidden", "true");
+    mediaBadge.append(mediaGlyph);
+    mediaBadge.hidden = true;
+
     const url = element("a", "job-url");
     url.target = "_blank";
     url.rel = "noopener noreferrer";
@@ -231,13 +296,18 @@ function createCard(job) {
 
     details.append(summary, log);
 
+    const separator = element("div", "history-divider");
+    separator.setAttribute("aria-hidden", "true");
+    separator.hidden = true;
+
     root.append(
-        heading, url, meta, progress, phase,
-        error, files, actions, details
+        mediaBadge, heading, url, meta, progress, phase,
+        error, files, separator, actions, details
     );
 
     const card = {
         root, title, status, url, meta,
+        mediaBadge, mediaGlyph, separator,
         progress, phase, error, files,
         actions, details, log, job,
         logLoading: false,
@@ -269,6 +339,17 @@ function updateCard(card, job) {
     const terminal = !["queued", "running"].includes(job.status);
 
     card.root.classList.toggle("compact", terminal);
+
+    card.mediaBadge.hidden = !terminal;
+    card.separator.hidden = !terminal;
+
+    if (terminal) {
+        card.mediaBadge.className =
+            "media-badge " + job.status;
+
+        card.mediaGlyph.className =
+            "media-glyph icon-" + mediaIcon(job);
+    }
 
     const titleText = jobTitle(job);
     const mainFile = (job.files || []).find(file =>
@@ -314,9 +395,16 @@ function updateCard(card, job) {
         card.url.removeAttribute("href");
     }
 
-    card.meta.textContent = localTime(
-        job.finished_at || job.created_at
-    );
+    const dateValue = job.finished_at || job.created_at;
+
+    card.meta.textContent = terminal
+        ? historyTime(dateValue)
+        : localTime(dateValue);
+
+    card.meta.title = localTime(dateValue);
+
+    card.details.firstElementChild.textContent =
+        terminal ? "Log" : "Diagnostic log";
 
     card.progress.hidden = job.status !== "running";
 
@@ -401,9 +489,14 @@ function updateCard(card, job) {
         }
 
         if (terminal) {
-            const remove = element("button", "remove-job", "Remove");
+            const remove = element("button", "remove-job icon-button");
             remove.type = "button";
             remove.title = "Remove history entry, keeping media files";
+            remove.setAttribute("aria-label", remove.title);
+
+            const trash = element("span", "action-glyph icon-trash");
+            trash.setAttribute("aria-hidden", "true");
+            remove.append(trash);
 
             remove.addEventListener("click", () => {
                 deleteHistory(job, remove);

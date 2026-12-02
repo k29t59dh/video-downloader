@@ -449,3 +449,593 @@ a.job-url:hover {
 #history-jobs {
     gap: 6px;
 }
+
+
+/* Final history layout refinements */
+
+#active-empty,
+#history-empty {
+    padding: 10px 14px;
+}
+
+#history-section {
+    position: relative;
+}
+
+.history-summary {
+    min-height: 34px;
+    line-height: 34px;
+    padding-right: 120px;
+}
+
+.history-toolbar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    margin: 0;
+}
+
+.history-toolbar button {
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+#history-jobs {
+    margin-top: 8px;
+}
+
+.job.compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "heading heading heading"
+        "url     url     url"
+        "phase   phase   phase"
+        "error   error   error"
+        "files   files   files"
+        "meta    log     actions";
+    column-gap: 12px;
+    row-gap: 0;
+    align-items: center;
+    padding: 9px 12px;
+}
+
+.job.compact .job-heading {
+    grid-area: heading;
+}
+
+.job.compact .job-url {
+    grid-area: url;
+    margin: 2px 0;
+}
+
+.job.compact .job-meta {
+    grid-area: meta;
+    margin: 0;
+}
+
+.job.compact .job-phase {
+    grid-area: phase;
+}
+
+.job.compact > .message {
+    grid-area: error;
+}
+
+.job.compact .job-files {
+    grid-area: files;
+}
+
+.job.compact .job-actions {
+    grid-area: actions;
+    margin: 0;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.job.compact > details {
+    grid-area: log;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.job.compact > details > summary {
+    white-space: nowrap;
+}
+
+.job.compact:has(> details[open]) {
+    grid-template-areas:
+        "heading heading heading"
+        "url     url     url"
+        "phase   phase   phase"
+        "error   error   error"
+        "files   files   files"
+        "meta    meta    actions"
+        "log     log     log";
+}
+
+.job.compact > details[open] {
+    margin-top: 6px;
+    min-width: 0;
+}
+
+.job.compact > details[open] pre {
+    margin: 6px 0 0;
+}
+
+@media (max-width: 480px) {
+    .job.compact {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "heading heading"
+            "url     url"
+            "phase   phase"
+            "error   error"
+            "files   files"
+            "meta    meta"
+            "log     actions";
+        row-gap: 2px;
+    }
+
+    .job.compact:has(> details[open]) {
+        grid-template-areas:
+            "heading heading"
+            "url     url"
+            "phase   phase"
+            "error   error"
+            "files   files"
+            "meta    actions"
+            "log     log";
+    }
+
+    .job.compact button {
+        padding: 5px 9px;
+    }
+}
+
+
+/* Oxford visual theme */
+
+:root {
+    --background: #f2f4f7;
+    --surface: #ffffff;
+    --foreground: #202b3b;
+    --muted: #687587;
+    --border: #dfe5ec;
+    --accent: #345785;
+    --primary: #345785;
+    --primary-hover: #2b4971;
+    --input-background: #f7f8fa;
+    --hover-background: #edf2f8;
+    --success: #327a56;
+    --danger: #b84949;
+    --log-background: #f5f7fa;
+    --shadow: 0 2px 8px rgba(25, 42, 65, 0.045);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: #181c23;
+        --surface: #242a34;
+        --foreground: #e5eaf1;
+        --muted: #9daabc;
+        --border: #363e4b;
+        --accent: #91b5e0;
+        --primary: #345785;
+        --primary-hover: #426a9d;
+        --input-background: #1c212a;
+        --hover-background: #303a49;
+        --success: #7cc69a;
+        --danger: #ee9292;
+        --log-background: #1c212a;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+}
+
+body {
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 {
+    font-weight: 650;
+    letter-spacing: -0.035em;
+}
+
+h2,
+.history-summary {
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+h3 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.brand img {
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(24, 44, 73, 0.12);
+}
+
+.panel,
+.job {
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+label {
+    font-weight: 550;
+}
+
+input:not([type="hidden"]):not([type="file"]) {
+    background: var(--input-background);
+    border-radius: 8px;
+}
+
+input::placeholder {
+    color: var(--muted);
+    opacity: 0.85;
+}
+
+input:focus {
+    border-color: var(--accent);
+}
+
+button,
+input,
+a {
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        box-shadow 140ms ease;
+}
+
+button {
+    border-radius: 7px;
+    font-weight: 500;
+}
+
+button.primary {
+    background: var(--primary);
+    border-radius: 8px;
+    font-weight: 600;
+    box-shadow: 0 2px 4px rgba(28, 49, 79, 0.10);
+}
+
+button.primary::before {
+    content: "";
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    margin-right: 8px;
+    vertical-align: -3px;
+    background: currentColor;
+    mask: url("download.svg") center / contain no-repeat;
+}
+
+@media (hover: hover) {
+    button:not(:disabled):hover {
+        background: var(--hover-background);
+        border-color: var(--accent);
+    }
+
+    button.primary:not(:disabled):hover {
+        background: var(--primary-hover);
+        border-color: transparent;
+    }
+}
+
+button:not(:disabled):active {
+    transform: translateY(1px);
+}
+
+.count {
+    font-variant-numeric: tabular-nums;
+}
+
+.empty {
+    background: var(--input-background);
+    border-radius: 9px;
+}
+
+.job.compact {
+    padding: 11px 14px;
+    border-radius: 10px;
+}
+
+.job-status {
+    font-weight: 500;
+}
+
+.job-status::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+}
+
+.job.compact .job-meta,
+.job.compact .job-actions,
+.job.compact > details {
+    margin-top: 5px;
+}
+
+.job.compact .remove-job {
+    color: var(--muted);
+    border-color: transparent;
+}
+
+@media (hover: hover) {
+    .job.compact .remove-job:hover {
+        color: var(--danger);
+        border-color: var(--border);
+    }
+}
+
+.history-toolbar button {
+    color: var(--muted);
+    box-shadow: var(--shadow);
+}
+
+.job.compact > details > summary:hover {
+    color: var(--accent);
+}
+
+.cookie-settings > summary {
+    font-weight: 600;
+}
+
+footer {
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    input,
+    a {
+        transition: none;
+    }
+
+    button:not(:disabled):active {
+        transform: none;
+    }
+}
+
+
+/* Polished history presentation */
+
+:root {
+    --media-background: #edf2f8;
+    --media-foreground: #345785;
+    --failed-background: #faf0f0;
+    --separator: #edf0f4;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --media-background: #303d50;
+        --media-foreground: #a0bce0;
+        --failed-background: #443034;
+        --separator: #343c48;
+    }
+}
+
+.job.compact {
+    grid-template-columns: 34px minmax(0, 1fr) auto auto;
+    grid-template-areas:
+        "media heading heading heading"
+        "media url     url     url"
+        "phase phase   phase   phase"
+        "error error   error   error"
+        "files files   files   files"
+        "rule  rule    rule    rule"
+        "meta  meta    log     actions";
+    column-gap: 10px;
+    row-gap: 0;
+    padding: 11px 14px 7px;
+}
+
+.job.compact:has(> details[open]) {
+    grid-template-areas:
+        "media heading heading heading"
+        "media url     url     url"
+        "phase phase   phase   phase"
+        "error error   error   error"
+        "files files   files   files"
+        "rule  rule    rule    rule"
+        "meta  meta    meta    actions"
+        "log   log     log     log";
+}
+
+.media-badge {
+    grid-area: media;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--media-background);
+    color: var(--media-foreground);
+}
+
+.media-badge.failed {
+    background: var(--failed-background);
+    color: var(--danger);
+}
+
+.media-glyph,
+.action-glyph {
+    display: inline-block;
+    background: currentColor;
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-size: contain;
+}
+
+.media-glyph {
+    width: 20px;
+    height: 20px;
+}
+
+.action-glyph {
+    width: 16px;
+    height: 16px;
+}
+
+.icon-file-video {
+    mask-image: url("file-video.svg");
+}
+
+.icon-file-audio {
+    mask-image: url("file-audio.svg");
+}
+
+.icon-file-warning {
+    mask-image: url("file-warning.svg");
+}
+
+.icon-file {
+    mask-image: url("file.svg");
+}
+
+.icon-trash {
+    mask-image: url("trash.svg");
+}
+
+.history-divider {
+    grid-area: rule;
+    height: 1px;
+    margin: 8px 0 3px;
+    background: var(--separator);
+}
+
+.job.compact .job-url {
+    margin: 1px 0 0;
+    font-size: 12px;
+}
+
+.job.compact .job-meta,
+.job.compact .job-actions,
+.job.compact > details {
+    margin-top: 0;
+}
+
+.job.compact .job-meta {
+    font-variant-numeric: tabular-nums;
+}
+
+.job.compact > .message {
+    margin-top: 6px;
+    font-size: 12px;
+}
+
+.job.compact .job-status {
+    font-size: 11px;
+}
+
+.job.compact .job-actions {
+    gap: 4px;
+}
+
+.job.compact .icon-button {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: transparent;
+}
+
+.job.compact > details > summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    min-height: 32px;
+    padding: 0 5px;
+    list-style: none;
+    border-radius: 6px;
+}
+
+.job.compact > details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.job.compact > details > summary::before {
+    content: "";
+    display: inline-block;
+    width: 15px;
+    height: 15px;
+    background: currentColor;
+    mask: url("file-text.svg") center / contain no-repeat;
+}
+
+@media (hover: hover) {
+    .job.compact > details > summary:hover {
+        background: var(--hover-background);
+    }
+}
+
+.job.compact > details[open] {
+    margin: 3px 0 6px;
+}
+
+@media (max-width: 480px) {
+    .job.compact {
+        grid-template-columns: 30px minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            "media heading heading heading"
+            "media url     url     url"
+            "phase phase   phase   phase"
+            "error error   error   error"
+            "files files   files   files"
+            "rule  rule    rule    rule"
+            "meta  meta    log     actions";
+        column-gap: 7px;
+        padding: 10px 10px 5px;
+    }
+
+    .job.compact:has(> details[open]) {
+        grid-template-areas:
+            "media heading heading heading"
+            "media url     url     url"
+            "phase phase   phase   phase"
+            "error error   error   error"
+            "files files   files   files"
+            "rule  rule    rule    rule"
+            "meta  meta    meta    actions"
+            "log   log     log     log";
+    }
+
+    .media-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 7px;
+    }
+
+    .media-glyph {
+        width: 18px;
+        height: 18px;
+    }
+
+    .job.compact .icon-button {
+        width: 36px;
+        height: 36px;
+    }
+
+    .job.compact > details > summary {
+        min-height: 36px;
+    }
+
+    .job.compact .job-meta {
+        font-size: 11px;
+    }
+}
