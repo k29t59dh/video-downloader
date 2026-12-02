@@ -30,6 +30,9 @@ RUN mkdir -p /config /downloads \
 COPY --chown=99:100 app/ /app/app/
 COPY LICENSE /app/LICENSE
 COPY THIRD_PARTY.md /app/THIRD_PARTY.md
+COPY licenses/ /app/licenses/
+
+RUN python -c "from importlib.metadata import version; from pathlib import Path; v = version('curl_cffi'); p = Path('/app/licenses') / ('curl_cffi-' + v) / 'bundled' / 'SOURCES'; assert p.is_file(), 'Missing bundled license notices for curl_cffi ' + v"
 COPY scripts/dependency_inventory.py /app/dependency_inventory.py
 
 USER 99:100

@@ -74,3 +74,39 @@ https://pypi.org/
 
 Source availability and redistribution requirements for bundled
 components are being reviewed before the first stable release.
+
+## Libraries bundled within curl_cffi
+
+The Linux curl_cffi wheel incorporates a static build of
+curl-impersonate and its supporting native libraries.
+
+The licenses directory contains version-specific copyright
+notices, license texts, source archive references and SHA-256
+hashes for these components.
+
+These files are also included in the container image under
+/app/licenses/.
+
+The Docker build checks that the bundled notices correspond
+to the installed curl_cffi version.
+
+To collect notices for a newer version, run:
+
+    python scripts/bundled_licenses.py VERSION
+
+Review the generated notices and source references before
+publishing an image containing that version.
+
+The collection script and initial bundled notices were adapted
+from the randomcontainers/yt-dlp project:
+
+https://github.com/randomcontainers/yt-dlp
+
+Reference revision:
+f35a6920eb3dd1d9ee2fa0bf551f86749e6fe2a8
+
+Copyright (c) 2026 The randomcontainers authors.
+
+The imported automation retains its MIT license, provided in
+scripts/bundled_licenses.LICENSE. Third-party license texts
+retain their respective original terms.
