@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - dev
+      - main
+  schedule:
+    - cron: '23 8 * * 0'
   workflow_dispatch:
     inputs:
       fresh_build:
@@ -42,7 +45,7 @@ jobs:
             BUILD_REVISION=${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max,ignore-error=true
-          no-cache: ${{ inputs.fresh_build || false }}
+          no-cache: ${{ inputs.fresh_build || github.ref == 'refs/heads/main' }}
 
       - name: Verify installed components
         run: |
@@ -98,13 +101,51 @@ jobs:
       - name: Upload dependency inventory
         uses: actions/upload-artifact@v7
         with:
-          name: dependencies-${{ github.sha }}
+          name: dependencies-${{ github.run_id }}-${{ github.run_attempt }}
           path: inventory/dependencies.json
           if-no-files-found: error
           retention-days: 90
 
+      - name: Plan stable release
+        if: github.ref == 'refs/heads/main'
+        id: release
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git fetch origin dependency-inventory
+
+          ARGS=()
+
+          if git cat-file -e FETCH_HEAD:stable.json 2>/dev/null; then
+            git show FETCH_HEAD:stable.json > inventory/previous.json
+            ARGS+=(--previous inventory/previous.json)
+          fi
+
+          python3 scripts/plan_release.py \
+            inventory/dependencies.json \
+            "${ARGS[@]}" > inventory/release-plan.json
+
+          python3 - <<'PYTHON'
+          import json
+          import os
+
+          with open("inventory/release-plan.json") as file:
+              plan = json.load(file)
+
+          print("Release tag:", plan["tag"])
+          print("Publish:", plan["publish"])
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as file:
+              print(
+                  "publish=" + str(plan["publish"]).lower(),
+                  file=file,
+              )
+              print("tag=" + plan["tag"], file=file)
+          PYTHON
+
       - name: Verify Debian source availability
-        if: ${{ inputs.fresh_build || github.event_name == 'schedule' }}
+        if: ${{ inputs.fresh_build || steps.release.outputs.publish == 'true' }}
         run: |
           set -o pipefail
           python3 scripts/verify_sources.py \
@@ -112,6 +153,7 @@ jobs:
             tee inventory/source-verification.txt
 
       - name: Publish permanent dependency inventory
+        if: ${{ github.ref != 'refs/heads/main' || steps.release.outputs.publish == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
