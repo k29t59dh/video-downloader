@@ -233,6 +233,22 @@ def create_app(
             "build_short": revision[:7] if revision else None,
         }
 
+    trusted_hosts = os.environ.get("TRUSTED_HOSTS")
+
+    if trusted_hosts is not None:
+        hosts = [
+            host.strip()
+            for host in trusted_hosts.split(",")
+            if host.strip()
+        ]
+
+        if not hosts:
+            raise RuntimeError(
+                "TRUSTED_HOSTS must contain at least one hostname."
+            )
+
+        app.config["TRUSTED_HOSTS"] = hosts
+
     def prefill_url():
         url = request.args.get("url", "").strip()
 

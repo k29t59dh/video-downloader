@@ -407,6 +407,19 @@ class FailureTests(unittest.TestCase):
                 patch.object(d, "STAGING_DIR", staging),
                 patch.object(d, "CONFIG_DIR", root / "config"),
                 patch.object(d.subprocess, "run", return_value=failed),
+                patch.object(
+                    d.socket,
+                    "getaddrinfo",
+                    return_value=[
+                        (
+                            d.socket.AF_INET,
+                            d.socket.SOCK_STREAM,
+                            6,
+                            "",
+                            ("8.8.8.8", 443),
+                        ),
+                    ],
+                ),
             ):
                 with self.assertRaises(d.DownloadError):
                     d.download("https://x.com/user/status/123")

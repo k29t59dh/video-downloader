@@ -1,10 +1,12 @@
 """Media download engine for yt-dlp and gallery-dl."""
 
 import argparse
+import ipaddress
 import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import tempfile
 
@@ -55,21 +57,150 @@ class DownloadError(RuntimeError):
     """A download could not be completed."""
 
 
+def public_address(value):
+    """Determine whether an address is acceptable for public media."""
+
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return False
+
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:
+            address = address.ipv4_mapped
+
+        elif address.scope_id is not None:
+            return False
+
+    return (
+        address.is_global
+        and not address.is_multicast
+        and not address.is_reserved
+        and not address.is_loopback
+        and not address.is_link_local
+        and not address.is_unspecified
+    )
+
+
+def validate_url(url, resolve=False):
+    """Validate the initial URL, optionally checking DNS results."""
+
+    if not isinstance(url, str) or not url:
+        raise DownloadError("Invalid URL.")
+
+    if any(
+        ord(character) <= 32 or ord(character) == 127
+        for character in url
+    ) or "\\" in url:
+        raise DownloadError("Invalid characters in URL.")
+
+    try:
+        parsed = urlsplit(url)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        raise DownloadError("Invalid URL.") from None
+
+    if parsed.scheme not in ("http", "https"):
+        raise DownloadError(
+            "Only HTTP and HTTPS URLs are supported."
+        )
+
+    if not hostname:
+        raise DownloadError("Invalid URL.")
+
+    if parsed.username is not None or parsed.password is not None:
+        raise DownloadError(
+            "URLs containing credentials are not supported."
+        )
+
+    if port == 0:
+        raise DownloadError("Invalid destination port.")
+
+    hostname = hostname.lower().rstrip(".")
+
+    if "%" in hostname:
+        raise DownloadError("Invalid hostname.")
+
+    try:
+        address = ipaddress.ip_address(hostname)
+    except ValueError:
+        address = None
+
+    if address is not None:
+        if not public_address(hostname):
+            raise DownloadError(
+                "Nonpublic network destinations are not permitted."
+            )
+
+    else:
+        try:
+            hostname = hostname.encode("idna").decode("ascii")
+        except UnicodeError:
+            raise DownloadError("Invalid hostname.") from None
+
+        if (
+            len(hostname) > 253
+            or not all(
+                re.fullmatch(
+                    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",
+                    label,
+                )
+                for label in hostname.split(".")
+            )
+        ):
+            raise DownloadError("Invalid hostname.")
+
+        if "." not in hostname or hostname.endswith((
+            ".localhost",
+            ".local",
+            ".lan",
+            ".internal",
+            ".home",
+            ".home.arpa",
+            ".onion",
+        )):
+            raise DownloadError(
+                "Local network hostnames are not permitted."
+            )
+
+        # Reject ambiguous numeric IPv4 spellings.
+        if re.fullmatch(
+            r"(?:0x[0-9a-f]+|\d+)"
+            r"(?:\.(?:0x[0-9a-f]+|\d+))*",
+            hostname,
+        ):
+            raise DownloadError("Invalid IP address.")
+
+    if resolve:
+        try:
+            results = socket.getaddrinfo(
+                hostname,
+                port or (443 if parsed.scheme == "https" else 80),
+                family=socket.AF_UNSPEC,
+                type=socket.SOCK_STREAM,
+            )
+        except OSError:
+            raise DownloadError(
+                "Unable to resolve the media hostname."
+            ) from None
+
+        addresses = {result[4][0] for result in results}
+
+        if not addresses or not all(
+            public_address(value) for value in addresses
+        ):
+            raise DownloadError(
+                "Media hostname resolves to a nonpublic address."
+            )
+
+    return parsed, hostname
+
+
 def select_engine(url):
     """Validate the URL and select a download engine."""
 
-    parsed = urlsplit(url)
-
-    if parsed.scheme not in ("http", "https"):
-        raise DownloadError("Only HTTP and HTTPS URLs are supported.")
-
-    if not parsed.hostname:
-        raise DownloadError("Invalid URL.")
-
-    if parsed.username or parsed.password:
-        raise DownloadError("URLs containing credentials are not supported.")
-
-    hostname = parsed.hostname.lower()
+    parsed, hostname = validate_url(url)
 
     if hostname in TWITTER_HOSTS:
         if not re.fullmatch(
@@ -433,6 +564,7 @@ def download(url, filename=None):
     """Download and publish media from an individual URL."""
 
     engine = select_engine(url)
+    validate_url(url, resolve=True)
 
     custom_stem = safe_stem(filename) if filename else None
 
