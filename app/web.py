@@ -238,7 +238,10 @@ def create_app(
         SECRET_KEY=secret_key,
         AUTH_REQUIRED=auth_required,
         ALLOW_COOKIE_MANAGEMENT=cookie_management_allowed(),
-        SESSION_COOKIE_NAME="video_downloader_session",
+        SESSION_COOKIE_NAME=(
+            os.environ.get("SESSION_COOKIE_NAME", "").strip()
+            or "video_downloader_session"
+        ),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         SESSION_COOKIE_SECURE=(

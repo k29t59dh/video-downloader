@@ -11,6 +11,25 @@ import time
 SHUTDOWN_TIMEOUT = 20
 
 
+def check_directories():
+    """Validate mounted directories before starting services."""
+
+    for directory in ("/config", "/downloads"):
+        if not os.path.isdir(directory):
+            raise RuntimeError(
+                f"{directory} is not a directory."
+            )
+
+        if not os.access(directory, os.W_OK | os.X_OK):
+            raise RuntimeError(
+                f"{directory} is not writable by "
+                f"UID {os.getuid()}, GID {os.getgid()}. "
+                "Check the host directory ownership and permissions."
+            )
+
+    os.chmod("/config", 0o700)
+
+
 def service_commands():
     """Return commands for both application services."""
 
@@ -88,6 +107,8 @@ def main():
     signal.signal(signal.SIGINT, request_shutdown)
 
     try:
+        check_directories()
+
         for name, command in service_commands().items():
             if stopping.is_set():
                 break

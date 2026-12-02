@@ -7,6 +7,8 @@ Designed for Docker, Unraid and other home servers, Video Downloader
 provides a simple interface for downloading individual media items without
 requiring command-line interaction.
 
+![Video Downloader interface](docs/screenshots/main.png)
+
 ## Features
 
 - Responsive WebUI with light and dark appearance.
@@ -376,3 +378,46 @@ Respect applicable laws, copyright restrictions and service terms.
 
 Video Downloader is an independent project and is not affiliated with
 YouTube, Twitter/X or other supported media services.
+
+### Host directory permissions
+
+The container runs entirely as UID 99 and GID 100 by default.
+It does not require root initialization or elevated capabilities.
+
+Unraid's Docker Manager automatically assigns this ownership
+to newly created mapped directories.
+
+For manual Docker or Docker Compose installations, create the
+host directories before starting the container and ensure
+they are writable by UID 99 and GID 100.
+
+For example:
+
+    sudo mkdir -p /path/to/config /path/to/downloads
+    sudo chown 99:100 /path/to/config /path/to/downloads
+    sudo chmod 700 /path/to/config
+    sudo chmod 755 /path/to/downloads
+
+Use a dedicated configuration directory. The application
+restricts its permissions to 700 at startup.
+
+### Multiple instances on the same hostname
+
+HTTP session cookies are shared across ports on the same hostname.
+
+If running multiple Video Downloader instances on one hostname,
+assign each instance a distinct SESSION_COOKIE_NAME environment
+variable to prevent session and CSRF token collisions.
+
+The default is video_downloader_session.
+
+## Settings interface
+
+Optional authentication cookies allow access to restricted media.
+Authentication can be monitored automatically, with failure and
+recovery notifications delivered through Apprise.
+
+<p align="center">
+  <img src="docs/screenshots/cookies.png" width="48%" alt="Cookie settings">
+  <img src="docs/screenshots/notifications.png" width="48%" alt="Notification settings">
+</p>
