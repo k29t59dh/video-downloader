@@ -581,8 +581,9 @@ function renderCookieServices(services) {
                     {content: await file.text()}
                 );
 
-                let description =
-                    `${service.label}: ${result.accepted} cookies installed.`;
+                let description = result.changed
+                    ? `${service.label}: ${result.accepted} cookies installed.`
+                    : `${service.label}: cookies unchanged.`;
 
                 if (result.discarded) {
                     description +=
@@ -612,7 +613,7 @@ function renderCookieServices(services) {
                 if (cookieBusy) return;
 
                 if (!window.confirm(
-                    `Remove ${service.label} authentication cookies?`
+                    `Remove ${service.label} authentication cookies? The current file will be retained for restoration.`
                 )) return;
 
                 cookieBusy = true;
@@ -641,7 +642,57 @@ function renderCookieServices(services) {
             actions.append(remove);
         }
 
+        if (service.previous_available) {
+            const restore = element(
+                "button", "", "Restore previous cookies"
+            );
+
+            restore.type = "button";
+
+            restore.addEventListener("click", async () => {
+                if (cookieBusy) return;
+
+                if (!window.confirm(
+                    `Restore previous ${service.label} cookies?`
+                )) return;
+
+                cookieBusy = true;
+                restore.disabled = true;
+
+                try {
+                    await api(
+                        cookiePath(service.service) + "/restore",
+                        "POST"
+                    );
+
+                    await refreshCookies();
+
+                    message(
+                        cookieMessage,
+                        `${service.label}: previous cookies restored.`
+                    );
+                } catch (error) {
+                    message(cookieMessage, error.message, true);
+                } finally {
+                    cookieBusy = false;
+                    restore.disabled = false;
+                }
+            });
+
+            actions.append(restore);
+        }
+
         row.append(heading, status, modified, actions);
+
+        if (service.previous_available) {
+            row.append(element(
+                "p",
+                "job-meta",
+                "Previous version saved: "
+                    + localTime(service.previous_modified_at)
+            ));
+        }
+
         cookieServices.append(row);
     }
 }

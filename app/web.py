@@ -450,6 +450,13 @@ def create_app(
             cookie_store.remove(service)
         )
 
+    @app.post("/api/cookies/<service>/restore")
+    @authenticated
+    def restore_cookies(service):
+        return jsonify(
+            cookie_store.restore(service)
+        )
+
     @app.get("/healthz")
     def health():
         with store.connection() as connection:
