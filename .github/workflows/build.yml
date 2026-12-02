@@ -12,8 +12,12 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
   packages: read
+
+concurrency:
+  group: video-downloader-build
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -98,6 +102,44 @@ jobs:
           path: inventory/dependencies.json
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publish permanent dependency inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE_ID=$(docker image inspect \
+            ghcr.io/k29t59dh/video-downloader:dev \
+            --format '{{.Id}}')
+
+          INVENTORY="${GITHUB_WORKSPACE}/inventory/dependencies.json"
+
+          DEST=$(mktemp -d)
+          trap 'rm -rf "$DEST"' EXIT
+
+          git clone --single-branch \
+            --branch dependency-inventory \
+            "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$DEST"
+
+          cd "$DEST"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          mkdir -p builds
+          cp "$INVENTORY" "builds/${IMAGE_ID#sha256:}.json"
+
+          git add builds/
+
+          if git diff --cached --quiet; then
+            echo "Inventory already published."
+          else
+            git commit -m "Record dependency inventory for ${IMAGE_ID}"
+            git push origin dependency-inventory
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Public image publication is temporarily paused
       # pending third-party distribution review.
