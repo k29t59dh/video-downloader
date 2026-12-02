@@ -22,6 +22,6 @@
     <Config Name="Secure Session Cookie" Target="SECURE_COOKIE" Default="0" Mode="" Description="Set to 1 only when accessing the WebUI exclusively through trusted HTTPS." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
     <Config Name="Trusted Hosts" Target="TRUSTED_HOSTS" Default="" Mode="" Description="Optional comma-separated list of allowed HTTP hostnames and IP addresses. Leave blank to disable host restrictions." Type="Variable" Display="advanced" Required="false" Mask="false" />
     <Config Name="Download Timeout" Target="JOB_TIMEOUT" Default="21600" Mode="" Description="Maximum duration of a download job in seconds." Type="Variable" Display="advanced" Required="false" Mask="false">21600</Config>
-    <Icon>https://raw.githubusercontent.com/k29t59dh/video-downloader/main/app/static/favicon.svg</Icon>
+    <Icon>https://raw.githubusercontent.com/k29t59dh/video-downloader/main/app/static/favicon.png</Icon>
     <TemplateURL>https://raw.githubusercontent.com/k29t59dh/video-downloader/main/templates/video-downloader.xml</TemplateURL>
 </Container>
