@@ -651,6 +651,14 @@ async function refresh() {
 
         renderJobs(result.jobs, result.history_total);
 
+        if (result.cookie_health) {
+            updateCookieHealth(result.cookie_health);
+        }
+
+        if (result.notifications) {
+            updateNotificationStatus(result.notifications);
+        }
+
         message(connectionStatus, "");
     } catch (error) {
         message(
@@ -714,10 +722,6 @@ if (window.location.search) {
     }
 }
 
-refresh();
-
-
-
 // Cookie management. File contents are submitted only
 // following an explicit user-initiated upload.
 
@@ -726,6 +730,7 @@ const cookieServices = document.getElementById("cookie-services");
 const cookieMessage = document.getElementById("cookie-message");
 
 let cookieBusy = false;
+let cookieSignature = null;
 
 
 function cookiePath(service) {
@@ -733,7 +738,7 @@ function cookiePath(service) {
 }
 
 
-function renderCookieServices(services) {
+function renderCookieServices(services, managementAllowed) {
     cookieServices.replaceChildren();
 
     for (const service of services) {
@@ -755,6 +760,110 @@ function renderCookieServices(services) {
                 ? "Last updated: " + localTime(service.modified_at)
                 : "Anonymous downloads enabled."
         );
+
+        const health = service.health || {};
+
+        const healthPanel = element(
+            "div",
+            "cookie-health-result " + (health.severity || "normal")
+        );
+
+        const healthMessage = element(
+            "p",
+            "cookie-health-message",
+            health.message || ""
+        );
+
+        healthPanel.append(healthMessage);
+
+        if (health.last_tested_at) {
+            healthPanel.append(element(
+                "p",
+                "job-meta",
+                "Last tested: " + localTime(health.last_tested_at)
+            ));
+        }
+
+        if (health.last_success_at && health.status !== "valid") {
+            healthPanel.append(element(
+                "p",
+                "job-meta",
+                "Last successful test: "
+                    + localTime(health.last_success_at)
+            ));
+        }
+
+        if (health.suspended) {
+            healthPanel.append(element(
+                "p",
+                "job-meta",
+                "Automatic tests suspended until a successful "
+                    + "manual test or container restart."
+            ));
+        }
+
+        const testActions = element("div", "job-actions");
+
+        if (service.installed) {
+            const pending = ["queued", "running"].includes(
+                health.test_state
+            );
+
+            const test = element(
+                "button",
+                "cookie-test-button",
+                health.test_state === "running"
+                    ? "Testing..."
+                    : health.test_state === "queued"
+                        ? "Test queued"
+                        : "Test cookies"
+            );
+
+            test.type = "button";
+            test.disabled = pending;
+
+            test.addEventListener("click", async () => {
+                if (cookieBusy) return;
+
+                cookieBusy = true;
+                test.disabled = true;
+
+                try {
+                    await api(
+                        cookiePath(service.service) + "/test",
+                        "POST"
+                    );
+
+                    test.textContent = "Test queued";
+                    message(
+                        cookieMessage,
+                        `${service.label}: authentication test queued.`
+                    );
+
+                    await refreshCookies();
+
+                } catch (error) {
+                    message(cookieMessage, error.message, true);
+                    test.disabled = false;
+
+                } finally {
+                    cookieBusy = false;
+                }
+            });
+
+            testActions.append(test);
+        }
+
+        if (!managementAllowed) {
+            row.append(heading, status, modified);
+
+            if (service.installed) {
+                row.append(healthPanel, testActions);
+            }
+
+            cookieServices.append(row);
+            continue;
+        }
 
         const picker = document.createElement("input");
 
@@ -901,7 +1010,13 @@ function renderCookieServices(services) {
             actions.append(restore);
         }
 
-        row.append(heading, status, modified, actions);
+        row.append(heading, status, modified);
+
+        if (service.installed) {
+            row.append(healthPanel, testActions);
+        }
+
+        row.append(actions);
 
         if (service.previous_available) {
             row.append(element(
@@ -917,9 +1032,59 @@ function renderCookieServices(services) {
 }
 
 
+function updateCookieHealth(result, force = false) {
+    cookieSeverity = result.severity || "normal";
+    updateSettingsIndicator();
+
+    if (!cookieSettings.open) return;
+
+    if (!force && (cookieBusy || cookieLoading)) return;
+
+    const signature = JSON.stringify(result);
+
+    if (!force && signature === cookieSignature) return;
+
+    const allowed = result.management_allowed === true;
+
+    document.getElementById(
+        "cookie-management-disabled"
+    ).hidden = allowed;
+
+    document.getElementById(
+        "cookie-management-enabled"
+    ).hidden = !allowed;
+
+    document.getElementById(
+        "cookie-management-warning"
+    ).hidden = !allowed || window.location.protocol === "https:";
+
+    const schedule = result.schedule;
+
+    if (schedule) {
+        document.getElementById("cookie-schedule").hidden = false;
+
+        document.getElementById(
+            "cookie-schedule-title"
+        ).textContent = schedule.enabled
+            ? "Automatic testing enabled"
+            : "Automatic testing disabled";
+
+        document.getElementById(
+            "cookie-schedule-detail"
+        ).textContent = schedule.enabled
+            ? `Daily at ${schedule.time} · ${schedule.timezone}`
+            : "Authentication can still be tested manually.";
+    }
+
+    renderCookieServices(result.services, allowed);
+
+    cookieSignature = signature;
+}
+
+
 async function refreshCookies() {
     const result = await api("/api/cookies");
-    renderCookieServices(result.services);
+    updateCookieHealth(result, true);
 }
 
 
@@ -934,10 +1099,21 @@ openCookies.addEventListener("click", async () => {
     if (cookieSettings.open) return;
 
     cookieSettings.showModal();
+    selectSettingsTab("cookies");
 
     if (cookieBusy || cookieLoading) return;
 
     cookieLoading = true;
+    cookieSignature = null;
+
+    for (const id of [
+        "cookie-management-disabled",
+        "cookie-management-enabled",
+        "cookie-management-warning",
+    ]) {
+        document.getElementById(id).hidden = true;
+    }
+
     cookieServices.replaceChildren(
         element("p", "cookie-loading", "Loading cookie settings...")
     );
@@ -954,17 +1130,16 @@ openCookies.addEventListener("click", async () => {
 });
 
 
-closeCookies.addEventListener("click", () => {
-    cookieSettings.close();
+closeCookies.addEventListener("click", closeSettings);
+doneCookies.addEventListener("click", closeSettings);
+
+cookieSettings.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeSettings();
 });
-
-
-doneCookies.addEventListener("click", () => {
-    cookieSettings.close();
-});
-
 
 cookieSettings.addEventListener("close", () => {
+    resetNotificationEditor();
     openCookies.focus();
 });
 
@@ -990,8 +1165,448 @@ cookieSettings.addEventListener("pointerdown", event => {
 
 cookieSettings.addEventListener("click", event => {
     if (backdropPointerDown && outsideCookieDialog(event)) {
-        cookieSettings.close();
+        closeSettings();
     }
 
     backdropPointerDown = false;
 });
+
+
+// Settings health and notification configuration.
+
+let cookieSeverity = "normal";
+let notificationSeverity = "normal";
+
+function updateSettingsIndicator() {
+    const levels = [cookieSeverity, notificationSeverity];
+
+    const severity = levels.includes("error")
+        ? "error"
+        : levels.includes("warning")
+            ? "warning"
+            : "normal";
+
+    const indicator = document.getElementById(
+        "cookie-health-indicator"
+    );
+
+    indicator.hidden = severity === "normal";
+    indicator.className = "cookie-health-indicator " + severity;
+
+    const problems = [];
+
+    if (cookieSeverity !== "normal") {
+        problems.push("Cookies require attention");
+    }
+
+    if (notificationSeverity === "error") {
+        problems.push("Notification delivery failed");
+    }
+
+    const label = problems.length
+        ? "Settings: " + problems.join("; ")
+        : "Settings";
+
+    openCookies.title = label;
+    openCookies.setAttribute("aria-label", label);
+}
+
+
+const cookiesTab = document.getElementById("cookies-tab");
+const notificationsTab = document.getElementById("notifications-tab");
+
+const cookiesPanel = document.getElementById("cookies-panel");
+const notificationsPanel = document.getElementById(
+    "notifications-panel"
+);
+
+const notificationRows = document.getElementById(
+    "notification-destinations"
+);
+
+const notificationMessage = document.getElementById(
+    "notification-message"
+);
+
+const addNotification = document.getElementById(
+    "add-notification"
+);
+
+const saveNotifications = document.getElementById(
+    "save-notifications"
+);
+
+const testNotification = document.getElementById(
+    "test-notification"
+);
+
+let notificationSaved = [];
+let notificationLoaded = false;
+let notificationLoading = false;
+let notificationBusy = false;
+let notificationGeneration = 0;
+let notificationStatus = {};
+
+
+function selectSettingsTab(name) {
+    const cookies = name === "cookies";
+
+    cookiesTab.setAttribute("aria-selected", String(cookies));
+    notificationsTab.setAttribute(
+        "aria-selected", String(!cookies)
+    );
+
+    cookiesTab.tabIndex = cookies ? 0 : -1;
+    notificationsTab.tabIndex = cookies ? -1 : 0;
+
+    cookiesPanel.hidden = !cookies;
+    notificationsPanel.hidden = cookies;
+
+    if (!cookies) loadNotifications();
+}
+
+
+cookiesTab.addEventListener("click", () => {
+    selectSettingsTab("cookies");
+});
+
+notificationsTab.addEventListener("click", () => {
+    selectSettingsTab("notifications");
+});
+
+
+for (const tab of [cookiesTab, notificationsTab]) {
+    tab.addEventListener("keydown", event => {
+        let target;
+
+        if (event.key === "Home") {
+            target = cookiesTab;
+        } else if (event.key === "End") {
+            target = notificationsTab;
+        } else if (
+            event.key === "ArrowLeft" ||
+            event.key === "ArrowRight"
+        ) {
+            target = tab === cookiesTab
+                ? notificationsTab
+                : cookiesTab;
+        } else {
+            return;
+        }
+
+        event.preventDefault();
+        target.click();
+        target.focus();
+    });
+}
+
+
+function notificationInputs() {
+    return Array.from(
+        notificationRows.querySelectorAll("input")
+    );
+}
+
+
+function editedNotificationURLs() {
+    return [...new Set(
+        notificationInputs()
+            .map(input => input.value.trim())
+            .filter(Boolean)
+    )];
+}
+
+
+function notificationsDirty() {
+    return notificationLoaded &&
+        JSON.stringify(editedNotificationURLs()) !==
+        JSON.stringify(notificationSaved);
+}
+
+
+function updateNotificationControls() {
+    const disabled =
+        !notificationLoaded ||
+        notificationLoading ||
+        notificationBusy;
+
+    const pending = ["queued", "running"].includes(
+        notificationStatus.test_state
+    );
+
+    const dirty = notificationsDirty();
+
+    addNotification.disabled =
+        disabled || notificationInputs().length >= 10;
+
+
+    saveNotifications.disabled = disabled || !dirty;
+
+    testNotification.disabled =
+        disabled ||
+        dirty ||
+        pending ||
+        !notificationStatus.configured;
+
+    testNotification.textContent =
+        notificationStatus.test_state === "running"
+            ? "Sending..."
+            : notificationStatus.test_state === "queued"
+                ? "Test queued"
+                : "Test notification";
+
+    testNotification.title = dirty
+        ? "Save your changes before testing."
+        : "Send a test using the saved configuration.";
+
+    for (const input of notificationInputs()) {
+        input.readOnly = disabled;
+    }
+
+    for (const button of notificationRows.querySelectorAll("button")) {
+        button.disabled = disabled;
+    }
+}
+
+
+function addNotificationRow(value = "") {
+    const row = element("div", "notification-row");
+    const input = element("input");
+    const remove = element(
+        "button", "icon-button notification-remove"
+    );
+
+    input.type = "text";
+    input.value = value;
+    input.placeholder = "Enter an Apprise URL";
+    input.maxLength = 4096;
+    input.autocomplete = "off";
+    input.autocapitalize = "off";
+    input.spellcheck = false;
+    input.setAttribute("aria-label", "Apprise notification URL");
+
+    input.addEventListener("input", updateNotificationControls);
+
+    remove.type = "button";
+    remove.title = "Remove notification destination";
+    remove.setAttribute("aria-label", remove.title);
+
+    const trash = element("span", "action-glyph icon-trash");
+    trash.setAttribute("aria-hidden", "true");
+    remove.append(trash);
+
+    remove.addEventListener("click", () => {
+        row.remove();
+        updateNotificationControls();
+    });
+
+    row.append(input, remove);
+    notificationRows.append(row);
+
+    return input;
+}
+
+
+function renderNotificationURLs(urls) {
+    notificationRows.replaceChildren();
+
+    for (const url of urls) {
+        addNotificationRow(url);
+    }
+
+    if (!urls.length) {
+        addNotificationRow();
+    }
+
+    updateNotificationControls();
+}
+
+
+function updateNotificationStatus(result) {
+    // Retain only non-secret delivery status in polling state.
+    const {urls, ...status} = result;
+    notificationStatus = status;
+
+    notificationSeverity = status.severity || "normal";
+    updateSettingsIndicator();
+
+    const panel = document.getElementById("notification-delivery");
+
+    const statusLine = document.getElementById(
+        "notification-delivery-status"
+    );
+
+    const timeLine = document.getElementById(
+        "notification-delivery-time"
+    );
+
+    panel.className = "cookie-health-result "
+        + notificationSeverity;
+
+    if (!status.configured) {
+        statusLine.textContent = "Notifications not configured.";
+    } else if (status.test_state === "queued") {
+        statusLine.textContent = "Test notification queued.";
+    } else if (status.test_state === "running") {
+        statusLine.textContent = "Sending test notification...";
+    } else if (status.last_status === "sent") {
+        statusLine.textContent = "Notification sent successfully.";
+    } else if (status.last_status === "failed") {
+        statusLine.textContent = "Notification delivery failed.";
+    } else {
+        statusLine.textContent =
+            "Notifications configured. Delivery not yet tested.";
+    }
+
+    timeLine.hidden = !status.last_attempt_at;
+
+    timeLine.textContent = status.last_attempt_at
+        ? "Last attempt: " + localTime(status.last_attempt_at)
+        : "";
+
+    updateNotificationControls();
+}
+
+
+async function loadNotifications() {
+    if (notificationLoaded || notificationLoading) return;
+
+    notificationLoading = true;
+
+    const generation = notificationGeneration;
+
+    notificationRows.replaceChildren(
+        element("p", "cookie-loading", "Loading notifications...")
+    );
+
+    message(notificationMessage, "");
+
+    document.getElementById(
+        "notification-http-warning"
+    ).hidden = window.location.protocol === "https:";
+
+    updateNotificationControls();
+
+    try {
+        const result = await api("/api/notifications");
+
+        if (generation !== notificationGeneration) return;
+
+        notificationSaved = result.urls.slice();
+        notificationLoaded = true;
+
+        renderNotificationURLs(notificationSaved);
+        updateNotificationStatus(result);
+
+    } catch (error) {
+        if (generation !== notificationGeneration) return;
+
+        notificationRows.replaceChildren();
+        message(notificationMessage, error.message, true);
+
+    } finally {
+        if (generation === notificationGeneration) {
+            notificationLoading = false;
+            updateNotificationControls();
+        }
+    }
+}
+
+
+addNotification.addEventListener("click", () => {
+    if (notificationInputs().length >= 10) return;
+
+    addNotificationRow().focus();
+    updateNotificationControls();
+});
+
+
+saveNotifications.addEventListener("click", async () => {
+    if (notificationBusy || !notificationsDirty()) return;
+
+    const urls = editedNotificationURLs();
+
+    notificationBusy = true;
+    updateNotificationControls();
+    message(notificationMessage, "");
+
+    try {
+        const result = await api(
+            "/api/notifications",
+            "PUT",
+            {urls}
+        );
+
+        notificationSaved = result.urls.slice();
+
+        renderNotificationURLs(notificationSaved);
+        updateNotificationStatus(result);
+
+        message(notificationMessage, "Notification settings saved.");
+
+    } catch (error) {
+        message(notificationMessage, error.message, true);
+
+    } finally {
+        notificationBusy = false;
+        updateNotificationControls();
+    }
+});
+
+
+testNotification.addEventListener("click", async () => {
+    if (
+        notificationBusy ||
+        notificationsDirty() ||
+        testNotification.disabled
+    ) return;
+
+    notificationBusy = true;
+    updateNotificationControls();
+
+    try {
+        await api("/api/notifications/test", "POST");
+
+        updateNotificationStatus({
+            ...notificationStatus,
+            test_state: "queued",
+        });
+
+        message(notificationMessage, "");
+
+        await refresh();
+
+    } catch (error) {
+        message(notificationMessage, error.message, true);
+
+    } finally {
+        notificationBusy = false;
+        updateNotificationControls();
+    }
+});
+
+
+function resetNotificationEditor() {
+    notificationGeneration += 1;
+    notificationLoaded = false;
+    notificationLoading = false;
+    notificationSaved = [];
+
+    notificationRows.replaceChildren();
+
+    message(notificationMessage, "");
+}
+
+
+function closeSettings() {
+    if (notificationBusy) return;
+
+    if (notificationsDirty() && !window.confirm(
+        "Discard unsaved notification settings?"
+    )) return;
+
+    cookieSettings.close();
+}
+
+
+refresh();

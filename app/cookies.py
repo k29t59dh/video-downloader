@@ -164,7 +164,7 @@ class CookieStore:
         try:
             descriptor = os.open(
                 path,
-                os.O_RDONLY | os.O_NOFOLLOW,
+                os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
             )
         except FileNotFoundError:
             return None
@@ -224,24 +224,23 @@ class CookieStore:
         except FileNotFoundError:
             pass
         else:
-            if not stat.S_ISREG(previous.st_mode):
-                raise CookieError("Invalid cookie backup file.")
-
-            result["previous_available"] = True
-            result["previous_modified_at"] = datetime.fromtimestamp(
-                previous.st_mtime,
-                timezone.utc,
-            ).isoformat()
+            if stat.S_ISREG(previous.st_mode):
+                result["previous_available"] = True
+                result["previous_modified_at"] = datetime.fromtimestamp(
+                    previous.st_mtime,
+                    timezone.utc,
+                ).isoformat()
 
         try:
             metadata = path.lstat()
         except FileNotFoundError:
             return result
 
-        if not stat.S_ISREG(metadata.st_mode):
-            raise CookieError("Invalid cookie storage file.")
-
         result["installed"] = True
+
+        if not stat.S_ISREG(metadata.st_mode):
+            result["unreadable"] = True
+            return result
 
         result["modified_at"] = datetime.fromtimestamp(
             metadata.st_mtime,

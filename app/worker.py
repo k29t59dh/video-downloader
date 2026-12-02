@@ -18,6 +18,11 @@ from pathlib import Path
 
 from app.downloader import STAGING_DIR
 from app.jobs import JobStore
+from app.cookies import CookieStore, SERVICES
+from app.cookie_state import CookieHealthStore
+from app.cookie_schedule import CookieScheduler
+from app.notifications import NotificationStore, deliver
+from app.cookie_health import test_cookies, run_probe
 
 
 POLL_INTERVAL = 1.0
@@ -231,6 +236,18 @@ class DownloadWorker:
         poll_interval=POLL_INTERVAL,
     ):
         self.store = store if store is not None else JobStore()
+
+        self.cookie_store = CookieStore(
+            self.store.state_dir.parent
+        )
+
+        self.cookie_health = CookieHealthStore(self.store)
+        self.notifications = NotificationStore(self.store)
+
+        self.cookie_scheduler = CookieScheduler(
+            self.cookie_health,
+            self.cookie_store,
+        )
 
         self.staging_dir = Path(
             staging_dir if staging_dir is not None
@@ -492,6 +509,96 @@ class DownloadWorker:
             error=error,
         )
 
+    def send_notification(
+        self, event, title, body, configuration=None
+    ):
+        """Deliver a notification without logging its destinations."""
+
+        if configuration is None:
+            configuration = self.notifications.snapshot()
+
+        urls = configuration["urls"]
+
+        if not urls and event != "test":
+            return
+
+        try:
+            success = deliver(
+                urls,
+                title,
+                body,
+                stop_event=self.stop_event,
+            )
+
+        except (OSError, subprocess.SubprocessError):
+            success = False
+
+        if self.stop_event.is_set() and event == "test":
+            self.notifications.recover()
+            return
+
+        self.notifications.finish(
+            event,
+            success,
+            configuration["revision"],
+        )
+
+        print(
+            "Notification " + event + ": "
+            + ("sent" if success else "failed"),
+            flush=True,
+        )
+
+    def execute_cookie_test(self, service):
+        """Execute a claimed authentication test."""
+
+        print(
+            f"Testing {service} authentication.",
+            flush=True,
+        )
+
+        result = test_cookies(
+            self.cookie_store,
+            service,
+            runner=lambda command: run_probe(
+                command,
+                stop_event=self.stop_event,
+            ),
+        )
+
+        if self.stop_event.is_set():
+            self.cookie_health.requeue(service)
+            return
+
+        event = self.cookie_health.finish(result)
+        self.cookie_scheduler.completed(service)
+
+        print(
+            f"{service} authentication: {result['status']}",
+            flush=True,
+        )
+
+        if event == "failure":
+            label = SERVICES[service]["label"]
+
+            self.send_notification(
+                event,
+                f"Video Downloader - {label} cookie failure",
+                result["message"]
+                + " Automatic testing is suspended until a "
+                "successful manual test or container restart.",
+            )
+
+        elif event == "recovery":
+            label = SERVICES[service]["label"]
+
+            self.send_notification(
+                event,
+                f"Video Downloader - {label} authentication restored",
+                "Authentication verified. Automatic testing "
+                "can resume.",
+            )
+
     def run(self, once=False):
         """Process queued jobs until stopped."""
 
@@ -507,10 +614,51 @@ class DownloadWorker:
                 )
 
             self.cleanup_abandoned()
+            self.cookie_health.recover_interrupted()
+            self.cookie_scheduler.recover()
+            self.notifications.recover()
 
             print("Download worker started.", flush=True)
 
+            if self.cookie_scheduler.settings["enabled"]:
+                print(
+                    "Daily authentication testing enabled at "
+                    + self.cookie_scheduler.settings["time"],
+                    flush=True,
+                )
+
             while not self.stop_event.is_set():
+                for scheduled in self.cookie_scheduler.tick():
+                    print(
+                        f"Scheduled {scheduled} authentication test.",
+                        flush=True,
+                    )
+
+                notification = self.notifications.claim_test()
+
+                if notification is not None:
+                    self.send_notification(
+                        "test",
+                        "Video Downloader - Test notification",
+                        "Notification delivery is working.",
+                        configuration=notification,
+                    )
+
+                    if once:
+                        break
+
+                    continue
+
+                service = self.cookie_health.claim_next()
+
+                if service is not None:
+                    self.execute_cookie_test(service)
+
+                    if once:
+                        break
+
+                    continue
+
                 job = self.store.claim_next()
 
                 if job is not None:

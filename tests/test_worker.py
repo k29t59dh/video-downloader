@@ -231,6 +231,182 @@ Path(sys.argv[1]).write_text(
             "failed",
         )
 
+    def test_cookie_test_execution(self):
+        from unittest.mock import patch
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        worker.cookie_health.request_test("youtube")
+
+        with patch(
+            "app.worker.test_cookies",
+            return_value={
+                "service": "youtube",
+                "status": "valid",
+                "fingerprint": "test",
+            },
+        ) as probe:
+            worker.run(once=True)
+
+        probe.assert_called_once()
+
+        result = worker.cookie_health.get("youtube")
+
+        self.assertEqual(result["status"], "valid")
+        self.assertEqual(result["test_state"], "idle")
+        self.assertEqual(self.store.list_jobs(), [])
+
+    def test_cookie_test_priority(self):
+        from unittest.mock import patch
+
+        job = self.store.submit(URL)
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        worker.cookie_health.request_test("youtube")
+
+        with patch(
+            "app.worker.test_cookies",
+            return_value={
+                "service": "youtube",
+                "status": "valid",
+                "fingerprint": "test",
+            },
+        ):
+            worker.run(once=True)
+
+        self.assertEqual(
+            self.store.get(job["id"])["status"],
+            "queued",
+        )
+
+    def test_cookie_test_interrupted(self):
+        from unittest.mock import patch
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        worker.cookie_health.request_test("youtube")
+        worker.cookie_health.claim_next()
+
+        def probe(*args, **kwargs):
+            worker.stop()
+
+            return {
+                "service": "youtube",
+                "status": "inconclusive",
+                "fingerprint": "test",
+            }
+
+        with patch(
+            "app.worker.test_cookies",
+            side_effect=probe,
+        ):
+            worker.execute_cookie_test("youtube")
+
+        result = worker.cookie_health.get("youtube")
+
+        self.assertEqual(result["test_state"], "queued")
+        self.assertIsNone(result["status"])
+
+    def test_cookie_failure_and_recovery_notifications(self):
+        from unittest.mock import patch
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        with patch(
+            "app.notifications.validate_urls",
+            return_value=["mailto://example.com"],
+        ):
+            worker.notifications.save(["mailto://example.com"])
+
+        def complete(status):
+            worker.cookie_health.request_test("youtube")
+            worker.cookie_health.claim_next()
+
+            with patch(
+                "app.worker.test_cookies",
+                return_value={
+                    "service": "youtube",
+                    "status": status,
+                    "message": "Test result.",
+                    "fingerprint": "test",
+                },
+            ):
+                worker.execute_cookie_test("youtube")
+
+        with patch(
+            "app.worker.deliver", return_value=True
+        ) as delivery:
+
+            complete("rejected")
+            self.assertEqual(delivery.call_count, 1)
+
+            complete("rejected")
+            self.assertEqual(delivery.call_count, 1)
+
+            complete("inconclusive")
+            self.assertEqual(delivery.call_count, 1)
+
+            complete("valid")
+            self.assertEqual(delivery.call_count, 2)
+
+            complete("rejected")
+            self.assertEqual(delivery.call_count, 3)
+
+        self.assertTrue(
+            worker.cookie_health.get("youtube")["suspended"]
+        )
+
+    def test_manual_notification_execution(self):
+        from unittest.mock import patch
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        with patch(
+            "app.notifications.validate_urls",
+            return_value=["mailto://example.com"],
+        ):
+            worker.notifications.save(["mailto://example.com"])
+
+        worker.notifications.request_test()
+
+        with patch(
+            "app.worker.deliver", return_value=True
+        ) as delivery:
+            worker.run(once=True)
+
+        delivery.assert_called_once()
+
+        state = worker.notifications.public_status()
+
+        self.assertEqual(state["last_status"], "sent")
+        self.assertEqual(state["last_event"], "test")
+        self.assertEqual(state["test_state"], "idle")
+
+    def test_failed_notification_recorded(self):
+        from unittest.mock import patch
+
+        worker = self.make_worker("raise SystemExit(1)")
+
+        with patch(
+            "app.notifications.validate_urls",
+            return_value=["mailto://example.com"],
+        ):
+            worker.notifications.save(["mailto://example.com"])
+
+        worker.notifications.request_test()
+
+        with patch(
+            "app.worker.deliver", return_value=False
+        ):
+            worker.run(once=True)
+
+        state = worker.notifications.public_status()
+
+        self.assertEqual(state["last_status"], "failed")
+        self.assertEqual(state["severity"], "error")
+        self.assertEqual(state["test_state"], "idle")
+
     def test_empty_queue(self):
         worker = self.make_worker("raise SystemExit(1)")
         worker.run(once=True)

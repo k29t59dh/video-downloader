@@ -1217,3 +1217,197 @@ button.dialog-done {
         height: 36px;
     }
 }
+
+/* Cookie health monitoring */
+
+:root {
+    --warning: #946515;
+    --warning-background: #fcf5e8;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --warning: #e5b768;
+        --warning-background: #403727;
+    }
+}
+
+.cookie-notice,
+.cookie-health-result {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--input-background);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.cookie-notice strong {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--foreground);
+    font-weight: 600;
+}
+
+.cookie-notice code {
+    display: block;
+    margin-top: 4px;
+    color: var(--accent);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.cookie-warning {
+    border-color: var(--danger);
+    background: var(--failed-background);
+}
+
+.cookie-warning strong {
+    color: var(--danger);
+}
+
+.cookie-health-indicator {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: white;
+}
+
+.cookie-health-indicator.warning {
+    background: #ad771b;
+}
+
+.cookie-health-indicator.error {
+    background: #b84949;
+}
+
+.cookie-health-message {
+    color: var(--success);
+    font-weight: 550;
+}
+
+.cookie-health-result.warning {
+    background: var(--warning-background);
+}
+
+.cookie-health-result.warning .cookie-health-message {
+    color: var(--warning);
+}
+
+.cookie-health-result.error {
+    background: var(--failed-background);
+}
+
+.cookie-health-result.error .cookie-health-message {
+    color: var(--danger);
+}
+
+.cookie-test-button {
+    color: var(--accent);
+}
+
+/* Tabbed application settings */
+
+.icon-settings {
+    background-color: currentColor;
+    -webkit-mask: url("settings.svg") center / contain no-repeat;
+    mask: url("settings.svg") center / contain no-repeat;
+}
+
+.settings-tabs {
+    display: flex;
+    gap: 22px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+
+.settings-tabs button {
+    padding: 9px 2px 11px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.settings-tabs button[aria-selected="true"] {
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.settings-tabs button:hover {
+    color: var(--accent);
+}
+
+.notification-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 10px;
+}
+
+.notification-heading h3 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.notification-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.notification-row input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    font-size: 13px;
+    font-family: ui-monospace, monospace;
+}
+
+.notification-remove {
+    flex: 0 0 auto;
+}
+
+.notification-actions {
+    margin: 8px 0 12px;
+}
+
+.notification-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+#notification-delivery {
+    margin-top: 18px;
+}
+
+#cookies-panel[hidden],
+#notifications-panel[hidden],
+.cookie-health-indicator[hidden] {
+    display: none !important;
+}
+
+/* Wider dialog for general application settings. */
+
+.cookie-dialog {
+    width: min(640px, calc(100% - 32px));
+    max-width: calc(100% - 32px);
+    box-sizing: border-box;
+}

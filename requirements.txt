@@ -2,3 +2,5 @@ yt-dlp[default,curl-cffi]
 gallery-dl
 Flask
 gunicorn
+
+apprise

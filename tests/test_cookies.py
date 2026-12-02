@@ -1,9 +1,11 @@
 """Regression tests for private authentication cookie management."""
 
+import os
 import tempfile
 import unittest
 
 from pathlib import Path
+from unittest.mock import patch
 
 from app.cookies import (
     CookieError,
@@ -313,11 +315,15 @@ class CookieAPITests(unittest.TestCase):
 
         self.root = Path(temporary.name)
 
-        self.app = create_app(
-            self.root / "state",
-            self.root / "downloads",
-            auth_required=False,
-        )
+        with patch.dict(
+            os.environ,
+            {"ALLOW_COOKIE_MANAGEMENT": "true"},
+        ):
+            self.app = create_app(
+                self.root / "state",
+                self.root / "downloads",
+                auth_required=False,
+            )
 
         self.app.testing = True
         self.client = self.app.test_client()
@@ -336,6 +342,7 @@ class CookieAPITests(unittest.TestCase):
         self.assertEqual(
             len(response.json["services"]), 2
         )
+        self.assertTrue(response.json["management_allowed"])
 
     def test_upload(self):
         response = self.client.post(

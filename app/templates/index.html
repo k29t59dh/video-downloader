@@ -11,9 +11,12 @@
             class="cookie-button"
             aria-haspopup="dialog"
             aria-controls="cookie-settings">
-        <span class="action-glyph icon-cookie"
+        <span class="action-glyph icon-settings"
               aria-hidden="true"></span>
-        Cookies
+        Settings
+        <span id="cookie-health-indicator"
+              class="cookie-health-indicator"
+              aria-hidden="true" hidden>!</span>
     </button>
 {% if auth_required %}
 <form method="post" action="{{ url_for('logout') }}">
@@ -55,28 +58,140 @@
 <dialog id="cookie-settings"
         class="cookie-dialog"
         aria-labelledby="cookie-dialog-title"
-        aria-describedby="cookie-dialog-description">
+        >
 
     <div class="dialog-heading">
-        <h2 id="cookie-dialog-title">Authentication cookies</h2>
+        <h2 id="cookie-dialog-title">Settings</h2>
         <button id="close-cookies" type="button"
                 class="dialog-close"
-                aria-label="Close cookie settings"
+                aria-label="Close settings"
                 autofocus>
             <span class="action-glyph icon-close"
                   aria-hidden="true"></span>
         </button>
     </div>
 
+    <div class="settings-tabs" role="tablist"
+         aria-label="Settings categories">
+        <button id="cookies-tab" type="button"
+                role="tab" aria-selected="true"
+                aria-controls="cookies-panel">
+            Cookies
+        </button>
+        <button id="notifications-tab" type="button"
+                role="tab" aria-selected="false"
+                aria-controls="notifications-panel"
+                tabindex="-1">
+            Notifications
+        </button>
+    </div>
+
+    <section id="cookies-panel" role="tabpanel"
+             aria-labelledby="cookies-tab">
+
     <p id="cookie-dialog-description" class="cookie-description">
         Optional cookies for restricted media.
-        Upload a Netscape-format cookies.txt file.
     </p>
+
+    <div id="cookie-schedule" class="cookie-notice" hidden>
+        <strong id="cookie-schedule-title"></strong>
+        <p id="cookie-schedule-detail"></p>
+    </div>
+
+    <div id="cookie-management-disabled"
+         class="cookie-notice" hidden>
+        <strong>Browser cookie management disabled</strong>
+        <p>
+            Install Netscape-format cookie files directly
+            in the application's configuration directory.
+        </p>
+        <code>/config/cookies/youtube.txt</code>
+        <code>/config/cookies/twitter.txt</code>
+    </div>
+
+    <div id="cookie-management-enabled"
+         class="cookie-notice" hidden>
+        Upload a Netscape-format cookies.txt file.
+    </div>
+
+    <div id="cookie-management-warning"
+         class="cookie-notice cookie-warning"
+         role="alert" hidden>
+        <strong>Unencrypted connection</strong>
+        <p>
+            Authentication cookies uploaded over HTTP
+            could be intercepted, potentially allowing
+            unauthorized access to your accounts.
+            Use trusted HTTPS instead.
+        </p>
+    </div>
 
     <div id="cookie-services"></div>
 
     <p id="cookie-message" class="message"
        role="status" hidden></p>
+
+    </section>
+
+    <section id="notifications-panel" role="tabpanel"
+             aria-labelledby="notifications-tab" hidden>
+
+        <p class="cookie-description">
+            Receive notifications when authentication cookies fail
+            or authentication is restored.
+        </p>
+
+        <div class="notification-heading">
+            <h3>Apprise destinations</h3>
+        </div>
+
+        <div id="notification-destinations"></div>
+
+        <div class="job-actions notification-actions">
+            <button id="add-notification" type="button">
+                Add destination
+            </button>
+        </div>
+
+        <p class="job-meta">
+            See the
+            <a href="https://github.com/caronc/apprise/wiki"
+               target="_blank" rel="noopener noreferrer">supported
+               Apprise notification services</a>.
+        </p>
+
+        <div id="notification-http-warning"
+             class="cookie-notice cookie-warning" hidden>
+            <strong>Unencrypted connection</strong>
+            <p>
+                Notification URLs may contain passwords or access
+                tokens. Use trusted HTTPS when configuring
+                sensitive destinations.
+            </p>
+        </div>
+
+        <div id="notification-delivery"
+             class="cookie-health-result">
+            <p id="notification-delivery-status"
+               class="cookie-health-message"></p>
+            <p id="notification-delivery-time"
+               class="job-meta" hidden></p>
+        </div>
+
+        <p id="notification-message" class="message"
+           role="status" hidden></p>
+
+        <div class="notification-footer">
+            <button id="test-notification" type="button" disabled>
+                Test notification
+            </button>
+            <button id="save-notifications" type="button"
+                    class="dialog-done" disabled>
+                Save changes
+            </button>
+        </div>
+
+    </section>
 
     <div class="dialog-footer">
         <button id="done-cookies" type="button"

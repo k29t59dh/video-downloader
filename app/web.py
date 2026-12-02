@@ -38,6 +38,12 @@ from app.downloader import (
 
 from app.jobs import JobStore, JobError
 from app.cookies import CookieStore, CookieError
+from app.cookie_state import CookieHealthStore
+from app.cookie_schedule import schedule_settings
+from app.notifications import (
+    NotificationStore,
+    NotificationError,
+)
 
 
 MAX_URL_LENGTH = 8192
@@ -176,6 +182,24 @@ def authentication_required():
     )
 
 
+def cookie_management_allowed():
+    """Read the optional browser cookie management setting."""
+
+    value = os.environ.get(
+        "ALLOW_COOKIE_MANAGEMENT", "false"
+    ).strip().lower()
+
+    if value in {"1", "true", "yes", "on"}:
+        return True
+
+    if value in {"0", "false", "no", "off"}:
+        return False
+
+    raise RuntimeError(
+        "Invalid ALLOW_COOKIE_MANAGEMENT configuration."
+    )
+
+
 def create_app(
     state_dir=None,
     download_dir=None,
@@ -185,6 +209,9 @@ def create_app(
 
     store = JobStore(state_dir)
     cookie_store = CookieStore(store.state_dir.parent)
+    cookie_health = CookieHealthStore(store)
+    notifications = NotificationStore(store)
+    cookie_schedule = schedule_settings()
 
     downloads = Path(
         download_dir if download_dir is not None
@@ -210,6 +237,7 @@ def create_app(
     app.config.update(
         SECRET_KEY=secret_key,
         AUTH_REQUIRED=auth_required,
+        ALLOW_COOKIE_MANAGEMENT=cookie_management_allowed(),
         SESSION_COOKIE_NAME="video_downloader_session",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
@@ -308,6 +336,15 @@ def create_app(
 
     @app.before_request
     def protect_requests():
+        if request.endpoint in {
+            "install_cookies",
+            "remove_cookies",
+            "restore_cookies",
+        } and not app.config["ALLOW_COOKIE_MANAGEMENT"]:
+            return jsonify(
+                error="Browser cookie management is disabled."
+            ), 403
+
         if request.endpoint == "install_cookies":
             request.max_content_length = 1024 * 1024
 
@@ -450,12 +487,78 @@ def create_app(
     def cookie_error(error):
         return jsonify(error=str(error)), 400
 
+    def cookie_summary():
+        result = cookie_health.public_status(
+            cookie_store,
+            app.config["ALLOW_COOKIE_MANAGEMENT"],
+        )
+
+        result["schedule"] = {
+            **cookie_schedule,
+            "timezone": os.environ.get("TZ") or "Local time",
+        }
+
+        return result
+
+    @app.errorhandler(NotificationError)
+    def notification_error(error):
+        return jsonify(error=str(error)), 400
+
+    @app.get("/api/notifications")
+    @authenticated
+    def notification_settings():
+        return jsonify(
+            notifications.public_status(include_urls=True)
+        )
+
+    @app.put("/api/notifications")
+    @authenticated
+    def save_notifications():
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            raise NotificationError(
+                "Expected notification settings."
+            )
+
+        return jsonify(
+            notifications.save(data.get("urls"))
+        )
+
+    @app.post("/api/notifications/test")
+    @authenticated
+    def test_notification():
+        if not notifications.request_test():
+            return jsonify(
+                error="A notification test is already pending."
+            ), 409
+
+        return jsonify(status="queued"), 202
+
     @app.get("/api/cookies")
     @authenticated
     def list_cookies():
+        return jsonify(cookie_summary())
+
+    @app.post("/api/cookies/<service>/test")
+    @authenticated
+    def request_cookie_test(service):
+        status = cookie_store.status(service)
+
+        if not status["installed"]:
+            return jsonify(
+                error="No cookie file installed."
+            ), 409
+
+        if not cookie_health.request_test(service):
+            return jsonify(
+                error="An authentication test is already pending."
+            ), 409
+
         return jsonify(
-            services=cookie_store.list_services()
-        )
+            status="queued",
+            service=service,
+        ), 202
 
     @app.post("/api/cookies/<service>")
     @authenticated
@@ -518,6 +621,8 @@ def create_app(
                 for job in result["jobs"]
             ],
             history_total=result["history_total"],
+            cookie_health=cookie_summary(),
+            notifications=notifications.public_status(),
         )
 
     @app.delete("/api/jobs/history")
