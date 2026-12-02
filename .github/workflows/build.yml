@@ -13,6 +13,10 @@ on:
         description: Rebuild all layers with updated dependencies
         type: boolean
         default: false
+      simulate_release:
+        description: Validate stable release without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -31,7 +35,7 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Authenticate to GitHub Container Registry
-        if: ${{ vars.PUBLISH_IMAGES == 'true' }}
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release }}
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io \
             --username "$GITHUB_ACTOR" --password-stdin
@@ -115,7 +119,7 @@ jobs:
           retention-days: 90
 
       - name: Plan stable release
-        if: github.ref == 'refs/heads/main'
+        if: ${{ github.ref == 'refs/heads/main' || inputs.simulate_release }}
         id: release
         shell: bash
         run: |
@@ -168,7 +172,7 @@ jobs:
               print("tag=" + plan["tag"], file=file)
           PYTHON
         env:
-          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
+          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release }}
 
       - name: Verify Debian source availability
         if: ${{ inputs.fresh_build || steps.release.outputs.publish == 'true' }}
@@ -179,7 +183,7 @@ jobs:
             tee inventory/source-verification.txt
 
       - name: Prepare permanent stable release
-        if: ${{ vars.PUBLISH_IMAGES == 'true' && steps.release.outputs.publish == 'true' }}
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release && steps.release.outputs.publish == 'true' }}
         run: bash scripts/prepare_release.sh "$RELEASE_TAG"
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
@@ -235,16 +239,16 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
+          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release }}
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
 
       - name: Publish development image
-        if: ${{ vars.PUBLISH_IMAGES == 'true' && github.ref == 'refs/heads/dev' }}
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release && github.ref == 'refs/heads/dev' }}
         run: |
           docker push ghcr.io/k29t59dh/video-downloader:dev
 
       - name: Publish stable release
-        if: ${{ vars.PUBLISH_IMAGES == 'true' && steps.release.outputs.publish == 'true' }}
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release && steps.release.outputs.publish == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
