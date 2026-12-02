@@ -128,9 +128,7 @@ jobs:
           ARGS=()
           IMAGE=ghcr.io/k29t59dh/video-downloader
 
-          if [ "$PUBLISH_IMAGES" != "true" ]; then
-            echo "Publication disabled; planning initial release only."
-          elif docker pull "$IMAGE:latest" > inventory/pull.log 2>&1; then
+          if docker pull "$IMAGE:latest" > inventory/pull.log 2>&1; then
             docker run --rm "$IMAGE:latest" \
               cat /app/dependencies.json > inventory/previous-inventory.json
 
@@ -171,8 +169,6 @@ jobs:
               )
               print("tag=" + plan["tag"], file=file)
           PYTHON
-        env:
-          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release }}
 
       - name: Verify Debian source availability
         if: ${{ inputs.fresh_build || steps.release.outputs.publish == 'true' }}
@@ -189,7 +185,7 @@ jobs:
           RELEASE_TAG: ${{ steps.release.outputs.tag }}
 
       - name: Publish permanent dependency inventory
-        if: ${{ github.ref != 'refs/heads/main' || steps.release.outputs.publish == 'true' }}
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && !inputs.simulate_release && (github.ref == 'refs/heads/dev' || steps.release.outputs.publish == 'true') }}
         shell: bash
         run: |
           set -euo pipefail
