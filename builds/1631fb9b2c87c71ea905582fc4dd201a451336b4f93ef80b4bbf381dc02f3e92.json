@@ -1,0 +1,3112 @@
+{
+  "schema_version": 1,
+  "application": {
+    "name": "Video Downloader",
+    "license": "AGPL-3.0-only",
+    "revision": "e86d6ff832ccac49d7fbe720f7a599a642b80d79",
+    "source_url": "https://github.com/k29t59dh/video-downloader/tree/e86d6ff832ccac49d7fbe720f7a599a642b80d79"
+  },
+  "architecture": "x86_64",
+  "python": {
+    "version": "3.13.18",
+    "source_url": "https://www.python.org/ftp/python/3.13.18/"
+  },
+  "debian_source_packages": [
+    {
+      "name": "acl",
+      "version": "2.3.2-2",
+      "source_url": "https://snapshot.debian.org/package/acl/2.3.2-2/",
+      "binaries": [
+        {
+          "name": "libacl1:amd64",
+          "version": "2.3.2-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "adduser",
+      "version": "3.152",
+      "source_url": "https://snapshot.debian.org/package/adduser/3.152/",
+      "binaries": [
+        {
+          "name": "adduser",
+          "version": "3.152"
+        }
+      ]
+    },
+    {
+      "name": "alsa-lib",
+      "version": "1.2.14-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/alsa-lib/1.2.14-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libasound2-data",
+          "version": "1.2.14-1+deb13u1"
+        },
+        {
+          "name": "libasound2t64:amd64",
+          "version": "1.2.14-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "aom",
+      "version": "3.12.1-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/aom/3.12.1-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libaom3:amd64",
+          "version": "3.12.1-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "apt",
+      "version": "3.0.4",
+      "source_url": "https://snapshot.debian.org/package/apt/3.0.4/",
+      "binaries": [
+        {
+          "name": "apt",
+          "version": "3.0.4"
+        },
+        {
+          "name": "libapt-pkg7.0:amd64",
+          "version": "3.0.4"
+        }
+      ]
+    },
+    {
+      "name": "attr",
+      "version": "1:2.5.2-3",
+      "source_url": "https://snapshot.debian.org/package/attr/1%3A2.5.2-3/",
+      "binaries": [
+        {
+          "name": "libattr1:amd64",
+          "version": "1:2.5.2-3"
+        }
+      ]
+    },
+    {
+      "name": "audit",
+      "version": "1:4.0.2-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/audit/1%3A4.0.2-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libaudit-common",
+          "version": "1:4.0.2-2+deb13u1"
+        },
+        {
+          "name": "libaudit1:amd64",
+          "version": "1:4.0.2-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "base-files",
+      "version": "13.8+deb13u8",
+      "source_url": "https://snapshot.debian.org/package/base-files/13.8%2Bdeb13u8/",
+      "binaries": [
+        {
+          "name": "base-files",
+          "version": "13.8+deb13u8"
+        }
+      ]
+    },
+    {
+      "name": "base-passwd",
+      "version": "3.6.7",
+      "source_url": "https://snapshot.debian.org/package/base-passwd/3.6.7/",
+      "binaries": [
+        {
+          "name": "base-passwd",
+          "version": "3.6.7"
+        }
+      ]
+    },
+    {
+      "name": "bash",
+      "version": "5.2.37-2",
+      "source_url": "https://snapshot.debian.org/package/bash/5.2.37-2/",
+      "binaries": [
+        {
+          "name": "bash",
+          "version": "5.2.37-2+b10"
+        }
+      ]
+    },
+    {
+      "name": "brotli",
+      "version": "1.1.0-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/brotli/1.1.0-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libbrotli1:amd64",
+          "version": "1.1.0-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "bzip2",
+      "version": "1.0.8-6",
+      "source_url": "https://snapshot.debian.org/package/bzip2/1.0.8-6/",
+      "binaries": [
+        {
+          "name": "libbz2-1.0:amd64",
+          "version": "1.0.8-6"
+        }
+      ]
+    },
+    {
+      "name": "ca-certificates",
+      "version": "20250419+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/ca-certificates/20250419%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "ca-certificates",
+          "version": "20250419+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "cairo",
+      "version": "1.18.4-1",
+      "source_url": "https://snapshot.debian.org/package/cairo/1.18.4-1/",
+      "binaries": [
+        {
+          "name": "libcairo-gobject2:amd64",
+          "version": "1.18.4-1+b1"
+        },
+        {
+          "name": "libcairo2:amd64",
+          "version": "1.18.4-1+b1"
+        }
+      ]
+    },
+    {
+      "name": "cdebconf",
+      "version": "0.280",
+      "source_url": "https://snapshot.debian.org/package/cdebconf/0.280/",
+      "binaries": [
+        {
+          "name": "libdebconfclient0:amd64",
+          "version": "0.280"
+        }
+      ]
+    },
+    {
+      "name": "chromaprint",
+      "version": "1.5.1-7",
+      "source_url": "https://snapshot.debian.org/package/chromaprint/1.5.1-7/",
+      "binaries": [
+        {
+          "name": "libchromaprint1:amd64",
+          "version": "1.5.1-7"
+        }
+      ]
+    },
+    {
+      "name": "cjson",
+      "version": "1.7.18-3.1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/cjson/1.7.18-3.1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libcjson1:amd64",
+          "version": "1.7.18-3.1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "codec2",
+      "version": "1.2.0-3",
+      "source_url": "https://snapshot.debian.org/package/codec2/1.2.0-3/",
+      "binaries": [
+        {
+          "name": "libcodec2-1.2:amd64",
+          "version": "1.2.0-3"
+        }
+      ]
+    },
+    {
+      "name": "coreutils",
+      "version": "9.7-3",
+      "source_url": "https://snapshot.debian.org/package/coreutils/9.7-3/",
+      "binaries": [
+        {
+          "name": "coreutils",
+          "version": "9.7-3"
+        }
+      ]
+    },
+    {
+      "name": "dash",
+      "version": "0.5.12-12",
+      "source_url": "https://snapshot.debian.org/package/dash/0.5.12-12/",
+      "binaries": [
+        {
+          "name": "dash",
+          "version": "0.5.12-12"
+        }
+      ]
+    },
+    {
+      "name": "dav1d",
+      "version": "1.5.1-1",
+      "source_url": "https://snapshot.debian.org/package/dav1d/1.5.1-1/",
+      "binaries": [
+        {
+          "name": "libdav1d7:amd64",
+          "version": "1.5.1-1"
+        }
+      ]
+    },
+    {
+      "name": "db5.3",
+      "version": "5.3.28+dfsg2-9",
+      "source_url": "https://snapshot.debian.org/package/db5.3/5.3.28%2Bdfsg2-9/",
+      "binaries": [
+        {
+          "name": "libdb5.3t64:amd64",
+          "version": "5.3.28+dfsg2-9"
+        }
+      ]
+    },
+    {
+      "name": "dbus",
+      "version": "1.16.2-2",
+      "source_url": "https://snapshot.debian.org/package/dbus/1.16.2-2/",
+      "binaries": [
+        {
+          "name": "libdbus-1-3:amd64",
+          "version": "1.16.2-2"
+        }
+      ]
+    },
+    {
+      "name": "debconf",
+      "version": "1.5.91",
+      "source_url": "https://snapshot.debian.org/package/debconf/1.5.91/",
+      "binaries": [
+        {
+          "name": "debconf",
+          "version": "1.5.91"
+        }
+      ]
+    },
+    {
+      "name": "debian-archive-keyring",
+      "version": "2025.1",
+      "source_url": "https://snapshot.debian.org/package/debian-archive-keyring/2025.1/",
+      "binaries": [
+        {
+          "name": "debian-archive-keyring",
+          "version": "2025.1"
+        }
+      ]
+    },
+    {
+      "name": "debianutils",
+      "version": "5.23.2",
+      "source_url": "https://snapshot.debian.org/package/debianutils/5.23.2/",
+      "binaries": [
+        {
+          "name": "debianutils",
+          "version": "5.23.2"
+        }
+      ]
+    },
+    {
+      "name": "diffutils",
+      "version": "1:3.10-4",
+      "source_url": "https://snapshot.debian.org/package/diffutils/1%3A3.10-4/",
+      "binaries": [
+        {
+          "name": "diffutils",
+          "version": "1:3.10-4"
+        }
+      ]
+    },
+    {
+      "name": "dpkg",
+      "version": "1.22.22",
+      "source_url": "https://snapshot.debian.org/package/dpkg/1.22.22/",
+      "binaries": [
+        {
+          "name": "dpkg",
+          "version": "1.22.22"
+        }
+      ]
+    },
+    {
+      "name": "e2fsprogs",
+      "version": "1.47.2-3",
+      "source_url": "https://snapshot.debian.org/package/e2fsprogs/1.47.2-3/",
+      "binaries": [
+        {
+          "name": "libcom-err2:amd64",
+          "version": "1.47.2-3+b12"
+        }
+      ]
+    },
+    {
+      "name": "elfutils",
+      "version": "0.192-4",
+      "source_url": "https://snapshot.debian.org/package/elfutils/0.192-4/",
+      "binaries": [
+        {
+          "name": "libelf1t64:amd64",
+          "version": "0.192-4"
+        }
+      ]
+    },
+    {
+      "name": "expat",
+      "version": "2.9.0-1~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/expat/2.9.0-1~deb13u1/",
+      "binaries": [
+        {
+          "name": "libexpat1:amd64",
+          "version": "2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "ffmpeg",
+      "version": "7:7.1.5-0+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/ffmpeg/7%3A7.1.5-0%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "ffmpeg",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libavcodec61:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libavdevice61:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libavfilter10:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libavformat61:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libavutil59:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libpostproc58:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libswresample5:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        },
+        {
+          "name": "libswscale8:amd64",
+          "version": "7:7.1.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "fftw3",
+      "version": "3.3.10-2",
+      "source_url": "https://snapshot.debian.org/package/fftw3/3.3.10-2/",
+      "binaries": [
+        {
+          "name": "libfftw3-double3:amd64",
+          "version": "3.3.10-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "findutils",
+      "version": "4.10.0-3",
+      "source_url": "https://snapshot.debian.org/package/findutils/4.10.0-3/",
+      "binaries": [
+        {
+          "name": "findutils",
+          "version": "4.10.0-3"
+        }
+      ]
+    },
+    {
+      "name": "flac",
+      "version": "1.5.0+ds-2",
+      "source_url": "https://snapshot.debian.org/package/flac/1.5.0%2Bds-2/",
+      "binaries": [
+        {
+          "name": "libflac14:amd64",
+          "version": "1.5.0+ds-2"
+        }
+      ]
+    },
+    {
+      "name": "flite",
+      "version": "2.2-7",
+      "source_url": "https://snapshot.debian.org/package/flite/2.2-7/",
+      "binaries": [
+        {
+          "name": "libflite1:amd64",
+          "version": "2.2-7"
+        }
+      ]
+    },
+    {
+      "name": "fontconfig",
+      "version": "2.15.0-2.3",
+      "source_url": "https://snapshot.debian.org/package/fontconfig/2.15.0-2.3/",
+      "binaries": [
+        {
+          "name": "fontconfig",
+          "version": "2.15.0-2.3"
+        },
+        {
+          "name": "fontconfig-config",
+          "version": "2.15.0-2.3"
+        },
+        {
+          "name": "libfontconfig1:amd64",
+          "version": "2.15.0-2.3"
+        }
+      ]
+    },
+    {
+      "name": "fonts-dejavu",
+      "version": "2.37-8",
+      "source_url": "https://snapshot.debian.org/package/fonts-dejavu/2.37-8/",
+      "binaries": [
+        {
+          "name": "fonts-dejavu-core",
+          "version": "2.37-8"
+        },
+        {
+          "name": "fonts-dejavu-mono",
+          "version": "2.37-8"
+        }
+      ]
+    },
+    {
+      "name": "freetype",
+      "version": "2.13.3+dfsg-1+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/freetype/2.13.3%2Bdfsg-1%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "libfreetype6:amd64",
+          "version": "2.13.3+dfsg-1+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "fribidi",
+      "version": "1.0.16-1",
+      "source_url": "https://snapshot.debian.org/package/fribidi/1.0.16-1/",
+      "binaries": [
+        {
+          "name": "libfribidi0:amd64",
+          "version": "1.0.16-1"
+        }
+      ]
+    },
+    {
+      "name": "game-music-emu",
+      "version": "0.6.3-7",
+      "source_url": "https://snapshot.debian.org/package/game-music-emu/0.6.3-7/",
+      "binaries": [
+        {
+          "name": "libgme0:amd64",
+          "version": "0.6.3-7+b2"
+        }
+      ]
+    },
+    {
+      "name": "gcc-14",
+      "version": "14.2.0-19",
+      "source_url": "https://snapshot.debian.org/package/gcc-14/14.2.0-19/",
+      "binaries": [
+        {
+          "name": "gcc-14-base:amd64",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libatomic1:amd64",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libgcc-s1:amd64",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libgfortran5:amd64",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libgomp1:amd64",
+          "version": "14.2.0-19"
+        },
+        {
+          "name": "libstdc++6:amd64",
+          "version": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "name": "gdbm",
+      "version": "1.24-2",
+      "source_url": "https://snapshot.debian.org/package/gdbm/1.24-2/",
+      "binaries": [
+        {
+          "name": "libgdbm6t64:amd64",
+          "version": "1.24-2"
+        }
+      ]
+    },
+    {
+      "name": "gdk-pixbuf",
+      "version": "2.42.12+dfsg-4+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/gdk-pixbuf/2.42.12%2Bdfsg-4%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libgdk-pixbuf-2.0-0:amd64",
+          "version": "2.42.12+dfsg-4+deb13u1"
+        },
+        {
+          "name": "libgdk-pixbuf2.0-common",
+          "version": "2.42.12+dfsg-4+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "glib2.0",
+      "version": "2.84.4-3~deb13u5",
+      "source_url": "https://snapshot.debian.org/package/glib2.0/2.84.4-3~deb13u5/",
+      "binaries": [
+        {
+          "name": "libglib2.0-0t64:amd64",
+          "version": "2.84.4-3~deb13u5"
+        }
+      ]
+    },
+    {
+      "name": "glibc",
+      "version": "2.41-12+deb13u5",
+      "source_url": "https://snapshot.debian.org/package/glibc/2.41-12%2Bdeb13u5/",
+      "binaries": [
+        {
+          "name": "libc-bin",
+          "version": "2.41-12+deb13u5"
+        },
+        {
+          "name": "libc6:amd64",
+          "version": "2.41-12+deb13u5"
+        }
+      ]
+    },
+    {
+      "name": "gmp",
+      "version": "2:6.3.0+dfsg-3",
+      "source_url": "https://snapshot.debian.org/package/gmp/2%3A6.3.0%2Bdfsg-3/",
+      "binaries": [
+        {
+          "name": "libgmp10:amd64",
+          "version": "2:6.3.0+dfsg-3"
+        }
+      ]
+    },
+    {
+      "name": "gnutls28",
+      "version": "3.8.9-3+deb13u4",
+      "source_url": "https://snapshot.debian.org/package/gnutls28/3.8.9-3%2Bdeb13u4/",
+      "binaries": [
+        {
+          "name": "libgnutls30t64:amd64",
+          "version": "3.8.9-3+deb13u4"
+        }
+      ]
+    },
+    {
+      "name": "graphite2",
+      "version": "1.3.14-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/graphite2/1.3.14-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libgraphite2-3:amd64",
+          "version": "1.3.14-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "grep",
+      "version": "3.11-4",
+      "source_url": "https://snapshot.debian.org/package/grep/3.11-4/",
+      "binaries": [
+        {
+          "name": "grep",
+          "version": "3.11-4"
+        }
+      ]
+    },
+    {
+      "name": "gzip",
+      "version": "1.13-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/gzip/1.13-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "gzip",
+          "version": "1.13-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "harfbuzz",
+      "version": "10.2.0-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/harfbuzz/10.2.0-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libharfbuzz0b:amd64",
+          "version": "10.2.0-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "highway",
+      "version": "1.2.0-2",
+      "source_url": "https://snapshot.debian.org/package/highway/1.2.0-2/",
+      "binaries": [
+        {
+          "name": "libhwy1t64:amd64",
+          "version": "1.2.0-2+b2"
+        }
+      ]
+    },
+    {
+      "name": "hostname",
+      "version": "3.25",
+      "source_url": "https://snapshot.debian.org/package/hostname/3.25/",
+      "binaries": [
+        {
+          "name": "hostname",
+          "version": "3.25"
+        }
+      ]
+    },
+    {
+      "name": "init-system-helpers",
+      "version": "1.69~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/init-system-helpers/1.69~deb13u1/",
+      "binaries": [
+        {
+          "name": "init-system-helpers",
+          "version": "1.69~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "jackd2",
+      "version": "1.9.22~dfsg-4",
+      "source_url": "https://snapshot.debian.org/package/jackd2/1.9.22~dfsg-4/",
+      "binaries": [
+        {
+          "name": "libjack-jackd2-0:amd64",
+          "version": "1.9.22~dfsg-4"
+        }
+      ]
+    },
+    {
+      "name": "jbigkit",
+      "version": "2.1-6.1",
+      "source_url": "https://snapshot.debian.org/package/jbigkit/2.1-6.1/",
+      "binaries": [
+        {
+          "name": "libjbig0:amd64",
+          "version": "2.1-6.1+b2"
+        }
+      ]
+    },
+    {
+      "name": "jpeg-xl",
+      "version": "0.11.2-0.1~deb13u3",
+      "source_url": "https://snapshot.debian.org/package/jpeg-xl/0.11.2-0.1~deb13u3/",
+      "binaries": [
+        {
+          "name": "libjxl0.11:amd64",
+          "version": "0.11.2-0.1~deb13u3"
+        }
+      ]
+    },
+    {
+      "name": "keyutils",
+      "version": "1.6.3-6",
+      "source_url": "https://snapshot.debian.org/package/keyutils/1.6.3-6/",
+      "binaries": [
+        {
+          "name": "libkeyutils1:amd64",
+          "version": "1.6.3-6"
+        }
+      ]
+    },
+    {
+      "name": "krb5",
+      "version": "1.21.3-5+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/krb5/1.21.3-5%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "libgssapi-krb5-2:amd64",
+          "version": "1.21.3-5+deb13u2"
+        },
+        {
+          "name": "libk5crypto3:amd64",
+          "version": "1.21.3-5+deb13u2"
+        },
+        {
+          "name": "libkrb5-3:amd64",
+          "version": "1.21.3-5+deb13u2"
+        },
+        {
+          "name": "libkrb5support0:amd64",
+          "version": "1.21.3-5+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "lame",
+      "version": "3.100-6",
+      "source_url": "https://snapshot.debian.org/package/lame/3.100-6/",
+      "binaries": [
+        {
+          "name": "libmp3lame0:amd64",
+          "version": "3.100-6+b3"
+        }
+      ]
+    },
+    {
+      "name": "lapack",
+      "version": "3.12.1-6",
+      "source_url": "https://snapshot.debian.org/package/lapack/3.12.1-6/",
+      "binaries": [
+        {
+          "name": "libblas3:amd64",
+          "version": "3.12.1-6"
+        },
+        {
+          "name": "liblapack3:amd64",
+          "version": "3.12.1-6"
+        }
+      ]
+    },
+    {
+      "name": "lcms2",
+      "version": "2.16-2+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/lcms2/2.16-2%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "liblcms2-2:amd64",
+          "version": "2.16-2+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "lerc",
+      "version": "4.0.0+ds-5",
+      "source_url": "https://snapshot.debian.org/package/lerc/4.0.0%2Bds-5/",
+      "binaries": [
+        {
+          "name": "liblerc4:amd64",
+          "version": "4.0.0+ds-5"
+        }
+      ]
+    },
+    {
+      "name": "libass",
+      "version": "1:0.17.3-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libass/1%3A0.17.3-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libass9:amd64",
+          "version": "1:0.17.3-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libasyncns",
+      "version": "0.8-6",
+      "source_url": "https://snapshot.debian.org/package/libasyncns/0.8-6/",
+      "binaries": [
+        {
+          "name": "libasyncns0:amd64",
+          "version": "0.8-6+b5"
+        }
+      ]
+    },
+    {
+      "name": "libavc1394",
+      "version": "0.5.4-5",
+      "source_url": "https://snapshot.debian.org/package/libavc1394/0.5.4-5/",
+      "binaries": [
+        {
+          "name": "libavc1394-0:amd64",
+          "version": "0.5.4-5+b2"
+        }
+      ]
+    },
+    {
+      "name": "libbluray",
+      "version": "1:1.3.4-1",
+      "source_url": "https://snapshot.debian.org/package/libbluray/1%3A1.3.4-1/",
+      "binaries": [
+        {
+          "name": "libbluray2:amd64",
+          "version": "1:1.3.4-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "libbs2b",
+      "version": "3.1.0+dfsg-8",
+      "source_url": "https://snapshot.debian.org/package/libbs2b/3.1.0%2Bdfsg-8/",
+      "binaries": [
+        {
+          "name": "libbs2b0:amd64",
+          "version": "3.1.0+dfsg-8+b1"
+        }
+      ]
+    },
+    {
+      "name": "libbsd",
+      "version": "0.12.2-2",
+      "source_url": "https://snapshot.debian.org/package/libbsd/0.12.2-2/",
+      "binaries": [
+        {
+          "name": "libbsd0:amd64",
+          "version": "0.12.2-2"
+        }
+      ]
+    },
+    {
+      "name": "libcaca",
+      "version": "0.99.beta20-5+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libcaca/0.99.beta20-5%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libcaca0:amd64",
+          "version": "0.99.beta20-5+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libcap-ng",
+      "version": "0.8.5-4",
+      "source_url": "https://snapshot.debian.org/package/libcap-ng/0.8.5-4/",
+      "binaries": [
+        {
+          "name": "libcap-ng0:amd64",
+          "version": "0.8.5-4+b1"
+        }
+      ]
+    },
+    {
+      "name": "libcap2",
+      "version": "1:2.75-10+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libcap2/1%3A2.75-10%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libcap2:amd64",
+          "version": "1:2.75-10+deb13u1+b3"
+        }
+      ]
+    },
+    {
+      "name": "libcdio",
+      "version": "2.2.0-4.1~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libcdio/2.2.0-4.1~deb13u1/",
+      "binaries": [
+        {
+          "name": "libcdio19t64:amd64",
+          "version": "2.2.0-4.1~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libcdio-paranoia",
+      "version": "10.2+2.0.2-1",
+      "source_url": "https://snapshot.debian.org/package/libcdio-paranoia/10.2%2B2.0.2-1/",
+      "binaries": [
+        {
+          "name": "libcdio-cdda2t64:amd64",
+          "version": "10.2+2.0.2-1+b1"
+        },
+        {
+          "name": "libcdio-paranoia2t64:amd64",
+          "version": "10.2+2.0.2-1+b1"
+        }
+      ]
+    },
+    {
+      "name": "libdatrie",
+      "version": "0.2.13-3",
+      "source_url": "https://snapshot.debian.org/package/libdatrie/0.2.13-3/",
+      "binaries": [
+        {
+          "name": "libdatrie1:amd64",
+          "version": "0.2.13-3+b1"
+        }
+      ]
+    },
+    {
+      "name": "libdc1394",
+      "version": "2.2.6-5",
+      "source_url": "https://snapshot.debian.org/package/libdc1394/2.2.6-5/",
+      "binaries": [
+        {
+          "name": "libdc1394-25:amd64",
+          "version": "2.2.6-5"
+        }
+      ]
+    },
+    {
+      "name": "libdecor-0",
+      "version": "0.2.2-2",
+      "source_url": "https://snapshot.debian.org/package/libdecor-0/0.2.2-2/",
+      "binaries": [
+        {
+          "name": "libdecor-0-0:amd64",
+          "version": "0.2.2-2"
+        }
+      ]
+    },
+    {
+      "name": "libdeflate",
+      "version": "1.23-2",
+      "source_url": "https://snapshot.debian.org/package/libdeflate/1.23-2/",
+      "binaries": [
+        {
+          "name": "libdeflate0:amd64",
+          "version": "1.23-2"
+        }
+      ]
+    },
+    {
+      "name": "libdrm",
+      "version": "2.4.124-2",
+      "source_url": "https://snapshot.debian.org/package/libdrm/2.4.124-2/",
+      "binaries": [
+        {
+          "name": "libdrm-amdgpu1:amd64",
+          "version": "2.4.124-2"
+        },
+        {
+          "name": "libdrm-common",
+          "version": "2.4.124-2"
+        },
+        {
+          "name": "libdrm-intel1:amd64",
+          "version": "2.4.124-2"
+        },
+        {
+          "name": "libdrm2:amd64",
+          "version": "2.4.124-2"
+        }
+      ]
+    },
+    {
+      "name": "libdvdnav",
+      "version": "6.1.1-3",
+      "source_url": "https://snapshot.debian.org/package/libdvdnav/6.1.1-3/",
+      "binaries": [
+        {
+          "name": "libdvdnav4:amd64",
+          "version": "6.1.1-3+b1"
+        }
+      ]
+    },
+    {
+      "name": "libdvdread",
+      "version": "6.1.3-2",
+      "source_url": "https://snapshot.debian.org/package/libdvdread/6.1.3-2/",
+      "binaries": [
+        {
+          "name": "libdvdread8t64:amd64",
+          "version": "6.1.3-2"
+        }
+      ]
+    },
+    {
+      "name": "libedit",
+      "version": "3.1-20250104-1",
+      "source_url": "https://snapshot.debian.org/package/libedit/3.1-20250104-1/",
+      "binaries": [
+        {
+          "name": "libedit2:amd64",
+          "version": "3.1-20250104-1"
+        }
+      ]
+    },
+    {
+      "name": "libffi",
+      "version": "3.4.8-2",
+      "source_url": "https://snapshot.debian.org/package/libffi/3.4.8-2/",
+      "binaries": [
+        {
+          "name": "libffi8:amd64",
+          "version": "3.4.8-2"
+        }
+      ]
+    },
+    {
+      "name": "libglvnd",
+      "version": "1.7.0-1",
+      "source_url": "https://snapshot.debian.org/package/libglvnd/1.7.0-1/",
+      "binaries": [
+        {
+          "name": "libgl1:amd64",
+          "version": "1.7.0-1+b2"
+        },
+        {
+          "name": "libglvnd0:amd64",
+          "version": "1.7.0-1+b2"
+        },
+        {
+          "name": "libglx0:amd64",
+          "version": "1.7.0-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "libgsm",
+      "version": "1.0.22-1",
+      "source_url": "https://snapshot.debian.org/package/libgsm/1.0.22-1/",
+      "binaries": [
+        {
+          "name": "libgsm1:amd64",
+          "version": "1.0.22-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "libidn2",
+      "version": "2.3.8-2",
+      "source_url": "https://snapshot.debian.org/package/libidn2/2.3.8-2/",
+      "binaries": [
+        {
+          "name": "libidn2-0:amd64",
+          "version": "2.3.8-2"
+        }
+      ]
+    },
+    {
+      "name": "libiec61883",
+      "version": "1.2.0-7",
+      "source_url": "https://snapshot.debian.org/package/libiec61883/1.2.0-7/",
+      "binaries": [
+        {
+          "name": "libiec61883-0:amd64",
+          "version": "1.2.0-7"
+        }
+      ]
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "1:2.1.5-4",
+      "source_url": "https://snapshot.debian.org/package/libjpeg-turbo/1%3A2.1.5-4/",
+      "binaries": [
+        {
+          "name": "libjpeg62-turbo:amd64",
+          "version": "1:2.1.5-4"
+        }
+      ]
+    },
+    {
+      "name": "libmd",
+      "version": "1.1.0-2",
+      "source_url": "https://snapshot.debian.org/package/libmd/1.1.0-2/",
+      "binaries": [
+        {
+          "name": "libmd0:amd64",
+          "version": "1.1.0-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "libmysofa",
+      "version": "1.3.3+dfsg-1",
+      "source_url": "https://snapshot.debian.org/package/libmysofa/1.3.3%2Bdfsg-1/",
+      "binaries": [
+        {
+          "name": "libmysofa1:amd64",
+          "version": "1.3.3+dfsg-1"
+        }
+      ]
+    },
+    {
+      "name": "libogg",
+      "version": "1.3.5-3",
+      "source_url": "https://snapshot.debian.org/package/libogg/1.3.5-3/",
+      "binaries": [
+        {
+          "name": "libogg0:amd64",
+          "version": "1.3.5-3+b2"
+        }
+      ]
+    },
+    {
+      "name": "libopenmpt",
+      "version": "0.7.13-1",
+      "source_url": "https://snapshot.debian.org/package/libopenmpt/0.7.13-1/",
+      "binaries": [
+        {
+          "name": "libopenmpt0t64:amd64",
+          "version": "0.7.13-1+b1"
+        }
+      ]
+    },
+    {
+      "name": "libpciaccess",
+      "version": "0.17-3",
+      "source_url": "https://snapshot.debian.org/package/libpciaccess/0.17-3/",
+      "binaries": [
+        {
+          "name": "libpciaccess0:amd64",
+          "version": "0.17-3+b3"
+        }
+      ]
+    },
+    {
+      "name": "libpgm",
+      "version": "5.3.128~dfsg-2.1",
+      "source_url": "https://snapshot.debian.org/package/libpgm/5.3.128~dfsg-2.1/",
+      "binaries": [
+        {
+          "name": "libpgm-5.3-0t64:amd64",
+          "version": "5.3.128~dfsg-2.1+b1"
+        }
+      ]
+    },
+    {
+      "name": "libplacebo",
+      "version": "7.349.0-3",
+      "source_url": "https://snapshot.debian.org/package/libplacebo/7.349.0-3/",
+      "binaries": [
+        {
+          "name": "libplacebo349:amd64",
+          "version": "7.349.0-3"
+        }
+      ]
+    },
+    {
+      "name": "libpng1.6",
+      "version": "1.6.48-1+deb13u6",
+      "source_url": "https://snapshot.debian.org/package/libpng1.6/1.6.48-1%2Bdeb13u6/",
+      "binaries": [
+        {
+          "name": "libpng16-16t64:amd64",
+          "version": "1.6.48-1+deb13u6"
+        }
+      ]
+    },
+    {
+      "name": "librabbitmq",
+      "version": "0.15.0-1+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/librabbitmq/0.15.0-1%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "librabbitmq4:amd64",
+          "version": "0.15.0-1+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "libraw1394",
+      "version": "2.1.2-2",
+      "source_url": "https://snapshot.debian.org/package/libraw1394/2.1.2-2/",
+      "binaries": [
+        {
+          "name": "libraw1394-11:amd64",
+          "version": "2.1.2-2+b2"
+        }
+      ]
+    },
+    {
+      "name": "librist",
+      "version": "0.2.11+dfsg-1",
+      "source_url": "https://snapshot.debian.org/package/librist/0.2.11%2Bdfsg-1/",
+      "binaries": [
+        {
+          "name": "librist4:amd64",
+          "version": "0.2.11+dfsg-1"
+        }
+      ]
+    },
+    {
+      "name": "librsvg",
+      "version": "2.60.0+dfsg-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/librsvg/2.60.0%2Bdfsg-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "librsvg2-2:amd64",
+          "version": "2.60.0+dfsg-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libsamplerate",
+      "version": "0.2.2-4",
+      "source_url": "https://snapshot.debian.org/package/libsamplerate/0.2.2-4/",
+      "binaries": [
+        {
+          "name": "libsamplerate0:amd64",
+          "version": "0.2.2-4+b2"
+        }
+      ]
+    },
+    {
+      "name": "libsdl2",
+      "version": "2.32.4+dfsg-1",
+      "source_url": "https://snapshot.debian.org/package/libsdl2/2.32.4%2Bdfsg-1/",
+      "binaries": [
+        {
+          "name": "libsdl2-2.0-0:amd64",
+          "version": "2.32.4+dfsg-1"
+        }
+      ]
+    },
+    {
+      "name": "libseccomp",
+      "version": "2.6.0-2",
+      "source_url": "https://snapshot.debian.org/package/libseccomp/2.6.0-2/",
+      "binaries": [
+        {
+          "name": "libseccomp2:amd64",
+          "version": "2.6.0-2"
+        }
+      ]
+    },
+    {
+      "name": "libselinux",
+      "version": "3.8.1-1",
+      "source_url": "https://snapshot.debian.org/package/libselinux/3.8.1-1/",
+      "binaries": [
+        {
+          "name": "libselinux1:amd64",
+          "version": "3.8.1-1"
+        }
+      ]
+    },
+    {
+      "name": "libsemanage",
+      "version": "3.8.1-1",
+      "source_url": "https://snapshot.debian.org/package/libsemanage/3.8.1-1/",
+      "binaries": [
+        {
+          "name": "libsemanage-common",
+          "version": "3.8.1-1"
+        },
+        {
+          "name": "libsemanage2:amd64",
+          "version": "3.8.1-1"
+        }
+      ]
+    },
+    {
+      "name": "libsepol",
+      "version": "3.8.1-1",
+      "source_url": "https://snapshot.debian.org/package/libsepol/3.8.1-1/",
+      "binaries": [
+        {
+          "name": "libsepol2:amd64",
+          "version": "3.8.1-1"
+        }
+      ]
+    },
+    {
+      "name": "libsndfile",
+      "version": "1.2.2-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libsndfile/1.2.2-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libsndfile1:amd64",
+          "version": "1.2.2-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libsodium",
+      "version": "1.0.18-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libsodium/1.0.18-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libsodium23:amd64",
+          "version": "1.0.18-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libsoxr",
+      "version": "0.1.3-4",
+      "source_url": "https://snapshot.debian.org/package/libsoxr/0.1.3-4/",
+      "binaries": [
+        {
+          "name": "libsoxr0:amd64",
+          "version": "0.1.3-4+b2"
+        }
+      ]
+    },
+    {
+      "name": "libssh",
+      "version": "0.11.5-0+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libssh/0.11.5-0%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libssh-4:amd64",
+          "version": "0.11.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libtasn1-6",
+      "version": "4.20.0-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libtasn1-6/4.20.0-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libtasn1-6:amd64",
+          "version": "4.20.0-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libthai",
+      "version": "0.1.29-2",
+      "source_url": "https://snapshot.debian.org/package/libthai/0.1.29-2/",
+      "binaries": [
+        {
+          "name": "libthai-data",
+          "version": "0.1.29-2"
+        },
+        {
+          "name": "libthai0:amd64",
+          "version": "0.1.29-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "libtheora",
+      "version": "1.2.0~alpha1+dfsg-6",
+      "source_url": "https://snapshot.debian.org/package/libtheora/1.2.0~alpha1%2Bdfsg-6/",
+      "binaries": [
+        {
+          "name": "libtheoradec1:amd64",
+          "version": "1.2.0~alpha1+dfsg-6"
+        },
+        {
+          "name": "libtheoraenc1:amd64",
+          "version": "1.2.0~alpha1+dfsg-6"
+        }
+      ]
+    },
+    {
+      "name": "libudfread",
+      "version": "1.1.2-1",
+      "source_url": "https://snapshot.debian.org/package/libudfread/1.1.2-1/",
+      "binaries": [
+        {
+          "name": "libudfread0:amd64",
+          "version": "1.1.2-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "libunibreak",
+      "version": "6.1-3",
+      "source_url": "https://snapshot.debian.org/package/libunibreak/6.1-3/",
+      "binaries": [
+        {
+          "name": "libunibreak6:amd64",
+          "version": "6.1-3"
+        }
+      ]
+    },
+    {
+      "name": "libunistring",
+      "version": "1.3-2",
+      "source_url": "https://snapshot.debian.org/package/libunistring/1.3-2/",
+      "binaries": [
+        {
+          "name": "libunistring5:amd64",
+          "version": "1.3-2"
+        }
+      ]
+    },
+    {
+      "name": "libusb-1.0",
+      "version": "2:1.0.28-1",
+      "source_url": "https://snapshot.debian.org/package/libusb-1.0/2%3A1.0.28-1/",
+      "binaries": [
+        {
+          "name": "libusb-1.0-0:amd64",
+          "version": "2:1.0.28-1"
+        }
+      ]
+    },
+    {
+      "name": "libva",
+      "version": "2.22.0-3",
+      "source_url": "https://snapshot.debian.org/package/libva/2.22.0-3/",
+      "binaries": [
+        {
+          "name": "libva-drm2:amd64",
+          "version": "2.22.0-3"
+        },
+        {
+          "name": "libva-x11-2:amd64",
+          "version": "2.22.0-3"
+        },
+        {
+          "name": "libva2:amd64",
+          "version": "2.22.0-3"
+        }
+      ]
+    },
+    {
+      "name": "libvdpau",
+      "version": "1.5-3",
+      "source_url": "https://snapshot.debian.org/package/libvdpau/1.5-3/",
+      "binaries": [
+        {
+          "name": "libvdpau1:amd64",
+          "version": "1.5-3+b1"
+        }
+      ]
+    },
+    {
+      "name": "libvidstab",
+      "version": "1.1.0-2",
+      "source_url": "https://snapshot.debian.org/package/libvidstab/1.1.0-2/",
+      "binaries": [
+        {
+          "name": "libvidstab1.1:amd64",
+          "version": "1.1.0-2+b2"
+        }
+      ]
+    },
+    {
+      "name": "libvorbis",
+      "version": "1.3.7-3",
+      "source_url": "https://snapshot.debian.org/package/libvorbis/1.3.7-3/",
+      "binaries": [
+        {
+          "name": "libvorbis0a:amd64",
+          "version": "1.3.7-3"
+        },
+        {
+          "name": "libvorbisenc2:amd64",
+          "version": "1.3.7-3"
+        },
+        {
+          "name": "libvorbisfile3:amd64",
+          "version": "1.3.7-3"
+        }
+      ]
+    },
+    {
+      "name": "libvpl",
+      "version": "1:2.14.0-1",
+      "source_url": "https://snapshot.debian.org/package/libvpl/1%3A2.14.0-1/",
+      "binaries": [
+        {
+          "name": "libvpl2",
+          "version": "1:2.14.0-1+b1"
+        }
+      ]
+    },
+    {
+      "name": "libvpx",
+      "version": "1.15.0-2.1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/libvpx/1.15.0-2.1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libvpx9:amd64",
+          "version": "1.15.0-2.1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "libwebp",
+      "version": "1.5.0-0.1",
+      "source_url": "https://snapshot.debian.org/package/libwebp/1.5.0-0.1/",
+      "binaries": [
+        {
+          "name": "libsharpyuv0:amd64",
+          "version": "1.5.0-0.1"
+        },
+        {
+          "name": "libwebp7:amd64",
+          "version": "1.5.0-0.1"
+        },
+        {
+          "name": "libwebpmux3:amd64",
+          "version": "1.5.0-0.1"
+        }
+      ]
+    },
+    {
+      "name": "libx11",
+      "version": "2:1.8.12-1",
+      "source_url": "https://snapshot.debian.org/package/libx11/2%3A1.8.12-1/",
+      "binaries": [
+        {
+          "name": "libx11-6:amd64",
+          "version": "2:1.8.12-1"
+        },
+        {
+          "name": "libx11-data",
+          "version": "2:1.8.12-1"
+        },
+        {
+          "name": "libx11-xcb1:amd64",
+          "version": "2:1.8.12-1"
+        }
+      ]
+    },
+    {
+      "name": "libxau",
+      "version": "1:1.0.11-1",
+      "source_url": "https://snapshot.debian.org/package/libxau/1%3A1.0.11-1/",
+      "binaries": [
+        {
+          "name": "libxau6:amd64",
+          "version": "1:1.0.11-1"
+        }
+      ]
+    },
+    {
+      "name": "libxcb",
+      "version": "1.17.0-2",
+      "source_url": "https://snapshot.debian.org/package/libxcb/1.17.0-2/",
+      "binaries": [
+        {
+          "name": "libxcb-dri3-0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-glx0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-present0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-randr0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-render0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-shape0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-shm0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-sync1:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb-xfixes0:amd64",
+          "version": "1.17.0-2+b1"
+        },
+        {
+          "name": "libxcb1:amd64",
+          "version": "1.17.0-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "libxcrypt",
+      "version": "1:4.4.38-1",
+      "source_url": "https://snapshot.debian.org/package/libxcrypt/1%3A4.4.38-1/",
+      "binaries": [
+        {
+          "name": "libcrypt1:amd64",
+          "version": "1:4.4.38-1"
+        }
+      ]
+    },
+    {
+      "name": "libxcursor",
+      "version": "1:1.2.3-1",
+      "source_url": "https://snapshot.debian.org/package/libxcursor/1%3A1.2.3-1/",
+      "binaries": [
+        {
+          "name": "libxcursor1:amd64",
+          "version": "1:1.2.3-1"
+        }
+      ]
+    },
+    {
+      "name": "libxdmcp",
+      "version": "1:1.1.5-1",
+      "source_url": "https://snapshot.debian.org/package/libxdmcp/1%3A1.1.5-1/",
+      "binaries": [
+        {
+          "name": "libxdmcp6:amd64",
+          "version": "1:1.1.5-1"
+        }
+      ]
+    },
+    {
+      "name": "libxext",
+      "version": "2:1.3.4-1",
+      "source_url": "https://snapshot.debian.org/package/libxext/2%3A1.3.4-1/",
+      "binaries": [
+        {
+          "name": "libxext6:amd64",
+          "version": "2:1.3.4-1+b3"
+        }
+      ]
+    },
+    {
+      "name": "libxfixes",
+      "version": "1:6.0.0-2",
+      "source_url": "https://snapshot.debian.org/package/libxfixes/1%3A6.0.0-2/",
+      "binaries": [
+        {
+          "name": "libxfixes3:amd64",
+          "version": "1:6.0.0-2+b4"
+        }
+      ]
+    },
+    {
+      "name": "libxi",
+      "version": "2:1.8.2-1",
+      "source_url": "https://snapshot.debian.org/package/libxi/2%3A1.8.2-1/",
+      "binaries": [
+        {
+          "name": "libxi6:amd64",
+          "version": "2:1.8.2-1"
+        }
+      ]
+    },
+    {
+      "name": "libxkbcommon",
+      "version": "1.7.0-2",
+      "source_url": "https://snapshot.debian.org/package/libxkbcommon/1.7.0-2/",
+      "binaries": [
+        {
+          "name": "libxkbcommon0:amd64",
+          "version": "1.7.0-2"
+        }
+      ]
+    },
+    {
+      "name": "libxml2",
+      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "source_url": "https://snapshot.debian.org/package/libxml2/2.12.7%2Bdfsg%2Breally2.9.14-2.1%2Bdeb13u3/",
+      "binaries": [
+        {
+          "name": "libxml2:amd64",
+          "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3"
+        }
+      ]
+    },
+    {
+      "name": "libxrandr",
+      "version": "2:1.5.4-1",
+      "source_url": "https://snapshot.debian.org/package/libxrandr/2%3A1.5.4-1/",
+      "binaries": [
+        {
+          "name": "libxrandr2:amd64",
+          "version": "2:1.5.4-1+b3"
+        }
+      ]
+    },
+    {
+      "name": "libxrender",
+      "version": "1:0.9.12-1",
+      "source_url": "https://snapshot.debian.org/package/libxrender/1%3A0.9.12-1/",
+      "binaries": [
+        {
+          "name": "libxrender1:amd64",
+          "version": "1:0.9.12-1"
+        }
+      ]
+    },
+    {
+      "name": "libxshmfence",
+      "version": "1.3.3-1",
+      "source_url": "https://snapshot.debian.org/package/libxshmfence/1.3.3-1/",
+      "binaries": [
+        {
+          "name": "libxshmfence1:amd64",
+          "version": "1.3.3-1"
+        }
+      ]
+    },
+    {
+      "name": "libxss",
+      "version": "1:1.2.3-1",
+      "source_url": "https://snapshot.debian.org/package/libxss/1%3A1.2.3-1/",
+      "binaries": [
+        {
+          "name": "libxss1:amd64",
+          "version": "1:1.2.3-1+b3"
+        }
+      ]
+    },
+    {
+      "name": "libxv",
+      "version": "2:1.0.11-1.1",
+      "source_url": "https://snapshot.debian.org/package/libxv/2%3A1.0.11-1.1/",
+      "binaries": [
+        {
+          "name": "libxv1:amd64",
+          "version": "2:1.0.11-1.1+b3"
+        }
+      ]
+    },
+    {
+      "name": "libxxf86vm",
+      "version": "1:1.1.4-1",
+      "source_url": "https://snapshot.debian.org/package/libxxf86vm/1%3A1.1.4-1/",
+      "binaries": [
+        {
+          "name": "libxxf86vm1:amd64",
+          "version": "1:1.1.4-1+b4"
+        }
+      ]
+    },
+    {
+      "name": "libzstd",
+      "version": "1.5.7+dfsg-1",
+      "source_url": "https://snapshot.debian.org/package/libzstd/1.5.7%2Bdfsg-1/",
+      "binaries": [
+        {
+          "name": "libzstd1:amd64",
+          "version": "1.5.7+dfsg-1"
+        }
+      ]
+    },
+    {
+      "name": "lilv",
+      "version": "0.24.26-1",
+      "source_url": "https://snapshot.debian.org/package/lilv/0.24.26-1/",
+      "binaries": [
+        {
+          "name": "liblilv-0-0:amd64",
+          "version": "0.24.26-1"
+        }
+      ]
+    },
+    {
+      "name": "llvm-toolchain-19",
+      "version": "1:19.1.7-3",
+      "source_url": "https://snapshot.debian.org/package/llvm-toolchain-19/1%3A19.1.7-3/",
+      "binaries": [
+        {
+          "name": "libllvm19:amd64",
+          "version": "1:19.1.7-3+b1"
+        }
+      ]
+    },
+    {
+      "name": "lm-sensors",
+      "version": "1:3.6.2-2",
+      "source_url": "https://snapshot.debian.org/package/lm-sensors/1%3A3.6.2-2/",
+      "binaries": [
+        {
+          "name": "libsensors-config",
+          "version": "1:3.6.2-2"
+        },
+        {
+          "name": "libsensors5:amd64",
+          "version": "1:3.6.2-2"
+        }
+      ]
+    },
+    {
+      "name": "lz4",
+      "version": "1.10.0-4",
+      "source_url": "https://snapshot.debian.org/package/lz4/1.10.0-4/",
+      "binaries": [
+        {
+          "name": "liblz4-1:amd64",
+          "version": "1.10.0-4"
+        }
+      ]
+    },
+    {
+      "name": "mawk",
+      "version": "1.3.4.20250131-1",
+      "source_url": "https://snapshot.debian.org/package/mawk/1.3.4.20250131-1/",
+      "binaries": [
+        {
+          "name": "mawk",
+          "version": "1.3.4.20250131-1"
+        }
+      ]
+    },
+    {
+      "name": "mbedtls",
+      "version": "3.6.6-0.1~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/mbedtls/3.6.6-0.1~deb13u1/",
+      "binaries": [
+        {
+          "name": "libmbedcrypto16:amd64",
+          "version": "3.6.6-0.1~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "mesa",
+      "version": "25.0.7-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/mesa/25.0.7-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libgbm1:amd64",
+          "version": "25.0.7-2+deb13u1"
+        },
+        {
+          "name": "libgl1-mesa-dri:amd64",
+          "version": "25.0.7-2+deb13u1"
+        },
+        {
+          "name": "libglx-mesa0:amd64",
+          "version": "25.0.7-2+deb13u1"
+        },
+        {
+          "name": "mesa-libgallium:amd64",
+          "version": "25.0.7-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "mpg123",
+      "version": "1.32.10-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/mpg123/1.32.10-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libmpg123-0t64:amd64",
+          "version": "1.32.10-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "ncurses",
+      "version": "6.5+20250216-2",
+      "source_url": "https://snapshot.debian.org/package/ncurses/6.5%2B20250216-2/",
+      "binaries": [
+        {
+          "name": "libncursesw6:amd64",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "name": "libtinfo6:amd64",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "name": "ncurses-base",
+          "version": "6.5+20250216-2"
+        },
+        {
+          "name": "ncurses-bin",
+          "version": "6.5+20250216-2"
+        }
+      ]
+    },
+    {
+      "name": "netbase",
+      "version": "6.5",
+      "source_url": "https://snapshot.debian.org/package/netbase/6.5/",
+      "binaries": [
+        {
+          "name": "netbase",
+          "version": "6.5"
+        }
+      ]
+    },
+    {
+      "name": "nettle",
+      "version": "3.10.1-1",
+      "source_url": "https://snapshot.debian.org/package/nettle/3.10.1-1/",
+      "binaries": [
+        {
+          "name": "libhogweed6t64:amd64",
+          "version": "3.10.1-1"
+        },
+        {
+          "name": "libnettle8t64:amd64",
+          "version": "3.10.1-1"
+        }
+      ]
+    },
+    {
+      "name": "norm",
+      "version": "1.5.9+dfsg-3.1",
+      "source_url": "https://snapshot.debian.org/package/norm/1.5.9%2Bdfsg-3.1/",
+      "binaries": [
+        {
+          "name": "libnorm1t64:amd64",
+          "version": "1.5.9+dfsg-3.1+b2"
+        }
+      ]
+    },
+    {
+      "name": "numactl",
+      "version": "2.0.19-1",
+      "source_url": "https://snapshot.debian.org/package/numactl/2.0.19-1/",
+      "binaries": [
+        {
+          "name": "libnuma1:amd64",
+          "version": "2.0.19-1"
+        }
+      ]
+    },
+    {
+      "name": "ocl-icd",
+      "version": "2.3.3-1",
+      "source_url": "https://snapshot.debian.org/package/ocl-icd/2.3.3-1/",
+      "binaries": [
+        {
+          "name": "ocl-icd-libopencl1:amd64",
+          "version": "2.3.3-1"
+        }
+      ]
+    },
+    {
+      "name": "openal-soft",
+      "version": "1:1.24.2-1",
+      "source_url": "https://snapshot.debian.org/package/openal-soft/1%3A1.24.2-1/",
+      "binaries": [
+        {
+          "name": "libopenal-data",
+          "version": "1:1.24.2-1"
+        },
+        {
+          "name": "libopenal1:amd64",
+          "version": "1:1.24.2-1"
+        }
+      ]
+    },
+    {
+      "name": "openjpeg2",
+      "version": "2.5.3-2.1~deb13u2",
+      "source_url": "https://snapshot.debian.org/package/openjpeg2/2.5.3-2.1~deb13u2/",
+      "binaries": [
+        {
+          "name": "libopenjp2-7:amd64",
+          "version": "2.5.3-2.1~deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "openssl",
+      "version": "3.5.9-1~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/openssl/3.5.9-1~deb13u1/",
+      "binaries": [
+        {
+          "name": "libssl3t64:amd64",
+          "version": "3.5.9-1~deb13u1"
+        },
+        {
+          "name": "openssl",
+          "version": "3.5.9-1~deb13u1"
+        },
+        {
+          "name": "openssl-provider-legacy",
+          "version": "3.5.9-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "opus",
+      "version": "1.5.2-2",
+      "source_url": "https://snapshot.debian.org/package/opus/1.5.2-2/",
+      "binaries": [
+        {
+          "name": "libopus0:amd64",
+          "version": "1.5.2-2"
+        }
+      ]
+    },
+    {
+      "name": "p11-kit",
+      "version": "0.25.5-3",
+      "source_url": "https://snapshot.debian.org/package/p11-kit/0.25.5-3/",
+      "binaries": [
+        {
+          "name": "libp11-kit0:amd64",
+          "version": "0.25.5-3"
+        }
+      ]
+    },
+    {
+      "name": "pam",
+      "version": "1.7.0-5",
+      "source_url": "https://snapshot.debian.org/package/pam/1.7.0-5/",
+      "binaries": [
+        {
+          "name": "libpam-modules:amd64",
+          "version": "1.7.0-5"
+        },
+        {
+          "name": "libpam-modules-bin",
+          "version": "1.7.0-5"
+        },
+        {
+          "name": "libpam-runtime",
+          "version": "1.7.0-5"
+        },
+        {
+          "name": "libpam0g:amd64",
+          "version": "1.7.0-5"
+        }
+      ]
+    },
+    {
+      "name": "pango1.0",
+      "version": "1.56.3-1",
+      "source_url": "https://snapshot.debian.org/package/pango1.0/1.56.3-1/",
+      "binaries": [
+        {
+          "name": "libpango-1.0-0:amd64",
+          "version": "1.56.3-1"
+        },
+        {
+          "name": "libpangocairo-1.0-0:amd64",
+          "version": "1.56.3-1"
+        },
+        {
+          "name": "libpangoft2-1.0-0:amd64",
+          "version": "1.56.3-1"
+        }
+      ]
+    },
+    {
+      "name": "pcre2",
+      "version": "10.46-1~deb13u3",
+      "source_url": "https://snapshot.debian.org/package/pcre2/10.46-1~deb13u3/",
+      "binaries": [
+        {
+          "name": "libpcre2-8-0:amd64",
+          "version": "10.46-1~deb13u3"
+        }
+      ]
+    },
+    {
+      "name": "perl",
+      "version": "5.40.1-6+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/perl/5.40.1-6%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "perl-base",
+          "version": "5.40.1-6+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "pixman",
+      "version": "0.44.0-3",
+      "source_url": "https://snapshot.debian.org/package/pixman/0.44.0-3/",
+      "binaries": [
+        {
+          "name": "libpixman-1-0:amd64",
+          "version": "0.44.0-3"
+        }
+      ]
+    },
+    {
+      "name": "pocketsphinx",
+      "version": "0.8+5prealpha+1-15",
+      "source_url": "https://snapshot.debian.org/package/pocketsphinx/0.8%2B5prealpha%2B1-15/",
+      "binaries": [
+        {
+          "name": "libpocketsphinx3:amd64",
+          "version": "0.8+5prealpha+1-15+b4"
+        }
+      ]
+    },
+    {
+      "name": "pulseaudio",
+      "version": "17.0+dfsg1-2",
+      "source_url": "https://snapshot.debian.org/package/pulseaudio/17.0%2Bdfsg1-2/",
+      "binaries": [
+        {
+          "name": "libpulse0:amd64",
+          "version": "17.0+dfsg1-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "quickjs-ng",
+      "version": "0.16.2-2~bpo13+1",
+      "source_url": "https://snapshot.debian.org/package/quickjs-ng/0.16.2-2~bpo13%2B1/",
+      "binaries": [
+        {
+          "name": "libqjs0:amd64",
+          "version": "0.16.2-2~bpo13+1"
+        },
+        {
+          "name": "qjs",
+          "version": "0.16.2-2~bpo13+1"
+        }
+      ]
+    },
+    {
+      "name": "readline",
+      "version": "8.2-6",
+      "source_url": "https://snapshot.debian.org/package/readline/8.2-6/",
+      "binaries": [
+        {
+          "name": "libreadline8t64:amd64",
+          "version": "8.2-6"
+        },
+        {
+          "name": "readline-common",
+          "version": "8.2-6"
+        }
+      ]
+    },
+    {
+      "name": "rubberband",
+      "version": "3.3.0+dfsg-2",
+      "source_url": "https://snapshot.debian.org/package/rubberband/3.3.0%2Bdfsg-2/",
+      "binaries": [
+        {
+          "name": "librubberband2:amd64",
+          "version": "3.3.0+dfsg-2+b3"
+        }
+      ]
+    },
+    {
+      "name": "rust-rav1e",
+      "version": "0.7.1-9",
+      "source_url": "https://snapshot.debian.org/package/rust-rav1e/0.7.1-9/",
+      "binaries": [
+        {
+          "name": "librav1e0.7:amd64",
+          "version": "0.7.1-9+b2"
+        }
+      ]
+    },
+    {
+      "name": "rust-sequoia-sqv",
+      "version": "1.3.0-3",
+      "source_url": "https://snapshot.debian.org/package/rust-sequoia-sqv/1.3.0-3/",
+      "binaries": [
+        {
+          "name": "sqv",
+          "version": "1.3.0-3+b2"
+        }
+      ]
+    },
+    {
+      "name": "sed",
+      "version": "4.9-2+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/sed/4.9-2%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "sed",
+          "version": "4.9-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "serd",
+      "version": "0.32.4-1",
+      "source_url": "https://snapshot.debian.org/package/serd/0.32.4-1/",
+      "binaries": [
+        {
+          "name": "libserd-0-0:amd64",
+          "version": "0.32.4-1"
+        }
+      ]
+    },
+    {
+      "name": "shadow",
+      "version": "1:4.17.4-2",
+      "source_url": "https://snapshot.debian.org/package/shadow/1%3A4.17.4-2/",
+      "binaries": [
+        {
+          "name": "login.defs",
+          "version": "1:4.17.4-2"
+        },
+        {
+          "name": "passwd",
+          "version": "1:4.17.4-2"
+        }
+      ]
+    },
+    {
+      "name": "shared-mime-info",
+      "version": "2.4-5",
+      "source_url": "https://snapshot.debian.org/package/shared-mime-info/2.4-5/",
+      "binaries": [
+        {
+          "name": "shared-mime-info",
+          "version": "2.4-5+b2"
+        }
+      ]
+    },
+    {
+      "name": "shine",
+      "version": "3.1.1-2",
+      "source_url": "https://snapshot.debian.org/package/shine/3.1.1-2/",
+      "binaries": [
+        {
+          "name": "libshine3:amd64",
+          "version": "3.1.1-2+b2"
+        }
+      ]
+    },
+    {
+      "name": "slang2",
+      "version": "2.3.3-5",
+      "source_url": "https://snapshot.debian.org/package/slang2/2.3.3-5/",
+      "binaries": [
+        {
+          "name": "libslang2:amd64",
+          "version": "2.3.3-5+b2"
+        }
+      ]
+    },
+    {
+      "name": "snappy",
+      "version": "1.2.2-1",
+      "source_url": "https://snapshot.debian.org/package/snappy/1.2.2-1/",
+      "binaries": [
+        {
+          "name": "libsnappy1v5:amd64",
+          "version": "1.2.2-1"
+        }
+      ]
+    },
+    {
+      "name": "sord",
+      "version": "0.16.18-1",
+      "source_url": "https://snapshot.debian.org/package/sord/0.16.18-1/",
+      "binaries": [
+        {
+          "name": "libsord-0-0:amd64",
+          "version": "0.16.18-1"
+        }
+      ]
+    },
+    {
+      "name": "speex",
+      "version": "1.2.1-3",
+      "source_url": "https://snapshot.debian.org/package/speex/1.2.1-3/",
+      "binaries": [
+        {
+          "name": "libspeex1:amd64",
+          "version": "1.2.1-3"
+        }
+      ]
+    },
+    {
+      "name": "sphinxbase",
+      "version": "0.8+5prealpha+1-21",
+      "source_url": "https://snapshot.debian.org/package/sphinxbase/0.8%2B5prealpha%2B1-21/",
+      "binaries": [
+        {
+          "name": "libsphinxbase3t64:amd64",
+          "version": "0.8+5prealpha+1-21+b1"
+        }
+      ]
+    },
+    {
+      "name": "sqlite3",
+      "version": "3.46.1-7+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/sqlite3/3.46.1-7%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "libsqlite3-0:amd64",
+          "version": "3.46.1-7+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "sratom",
+      "version": "0.6.18-1",
+      "source_url": "https://snapshot.debian.org/package/sratom/0.6.18-1/",
+      "binaries": [
+        {
+          "name": "libsratom-0-0:amd64",
+          "version": "0.6.18-1"
+        }
+      ]
+    },
+    {
+      "name": "srt",
+      "version": "1.5.4-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/srt/1.5.4-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "libsrt1.5-gnutls:amd64",
+          "version": "1.5.4-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "svt-av1",
+      "version": "2.3.0+dfsg-1",
+      "source_url": "https://snapshot.debian.org/package/svt-av1/2.3.0%2Bdfsg-1/",
+      "binaries": [
+        {
+          "name": "libsvtav1enc2:amd64",
+          "version": "2.3.0+dfsg-1"
+        }
+      ]
+    },
+    {
+      "name": "systemd",
+      "version": "257.13-1~deb13u1",
+      "source_url": "https://snapshot.debian.org/package/systemd/257.13-1~deb13u1/",
+      "binaries": [
+        {
+          "name": "libsystemd0:amd64",
+          "version": "257.13-1~deb13u1"
+        },
+        {
+          "name": "libudev1:amd64",
+          "version": "257.13-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "sysvinit",
+      "version": "3.14-4",
+      "source_url": "https://snapshot.debian.org/package/sysvinit/3.14-4/",
+      "binaries": [
+        {
+          "name": "sysvinit-utils",
+          "version": "3.14-4"
+        }
+      ]
+    },
+    {
+      "name": "tar",
+      "version": "1.35+dfsg-3.1",
+      "source_url": "https://snapshot.debian.org/package/tar/1.35%2Bdfsg-3.1/",
+      "binaries": [
+        {
+          "name": "tar",
+          "version": "1.35+dfsg-3.1"
+        }
+      ]
+    },
+    {
+      "name": "tiff",
+      "version": "4.7.0-3+deb13u3",
+      "source_url": "https://snapshot.debian.org/package/tiff/4.7.0-3%2Bdeb13u3/",
+      "binaries": [
+        {
+          "name": "libtiff6:amd64",
+          "version": "4.7.0-3+deb13u3"
+        }
+      ]
+    },
+    {
+      "name": "twolame",
+      "version": "0.4.0-2",
+      "source_url": "https://snapshot.debian.org/package/twolame/0.4.0-2/",
+      "binaries": [
+        {
+          "name": "libtwolame0:amd64",
+          "version": "0.4.0-2+b2"
+        }
+      ]
+    },
+    {
+      "name": "tzdata",
+      "version": "2026f-0+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/tzdata/2026f-0%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "tzdata",
+          "version": "2026f-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "util-linux",
+      "version": "2.41.5-0+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/util-linux/2.41.5-0%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1"
+        },
+        {
+          "name": "libblkid1:amd64",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "liblastlog2-2:amd64",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "libmount1:amd64",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "libsmartcols1:amd64",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "libuuid1:amd64",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1"
+        },
+        {
+          "name": "mount",
+          "version": "2.41.5-0+deb13u1"
+        },
+        {
+          "name": "util-linux",
+          "version": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "vulkan-loader",
+      "version": "1.4.309.0-1",
+      "source_url": "https://snapshot.debian.org/package/vulkan-loader/1.4.309.0-1/",
+      "binaries": [
+        {
+          "name": "libvulkan1:amd64",
+          "version": "1.4.309.0-1"
+        }
+      ]
+    },
+    {
+      "name": "wayland",
+      "version": "1.23.1-3",
+      "source_url": "https://snapshot.debian.org/package/wayland/1.23.1-3/",
+      "binaries": [
+        {
+          "name": "libwayland-client0:amd64",
+          "version": "1.23.1-3"
+        },
+        {
+          "name": "libwayland-cursor0:amd64",
+          "version": "1.23.1-3"
+        },
+        {
+          "name": "libwayland-egl1:amd64",
+          "version": "1.23.1-3"
+        },
+        {
+          "name": "libwayland-server0:amd64",
+          "version": "1.23.1-3"
+        }
+      ]
+    },
+    {
+      "name": "x264",
+      "version": "2:0.164.3108+git31e19f9-2",
+      "source_url": "https://snapshot.debian.org/package/x264/2%3A0.164.3108%2Bgit31e19f9-2/",
+      "binaries": [
+        {
+          "name": "libx264-164:amd64",
+          "version": "2:0.164.3108+git31e19f9-2+b1"
+        }
+      ]
+    },
+    {
+      "name": "x265",
+      "version": "4.1-2",
+      "source_url": "https://snapshot.debian.org/package/x265/4.1-2/",
+      "binaries": [
+        {
+          "name": "libx265-215:amd64",
+          "version": "4.1-2"
+        }
+      ]
+    },
+    {
+      "name": "xkeyboard-config",
+      "version": "2.42-1",
+      "source_url": "https://snapshot.debian.org/package/xkeyboard-config/2.42-1/",
+      "binaries": [
+        {
+          "name": "xkb-data",
+          "version": "2.42-1"
+        }
+      ]
+    },
+    {
+      "name": "xorg",
+      "version": "1:7.7+24+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/xorg/1%3A7.7%2B24%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "x11-common",
+          "version": "1:7.7+24+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "xvidcore",
+      "version": "2:1.3.7-1",
+      "source_url": "https://snapshot.debian.org/package/xvidcore/2%3A1.3.7-1/",
+      "binaries": [
+        {
+          "name": "libxvidcore4:amd64",
+          "version": "2:1.3.7-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "xxhash",
+      "version": "0.8.3-2",
+      "source_url": "https://snapshot.debian.org/package/xxhash/0.8.3-2/",
+      "binaries": [
+        {
+          "name": "libxxhash0:amd64",
+          "version": "0.8.3-2"
+        }
+      ]
+    },
+    {
+      "name": "xz-utils",
+      "version": "5.8.1-1+deb13u2",
+      "source_url": "https://snapshot.debian.org/package/xz-utils/5.8.1-1%2Bdeb13u2/",
+      "binaries": [
+        {
+          "name": "liblzma5:amd64",
+          "version": "5.8.1-1+deb13u2"
+        }
+      ]
+    },
+    {
+      "name": "z3",
+      "version": "4.13.3-1",
+      "source_url": "https://snapshot.debian.org/package/z3/4.13.3-1/",
+      "binaries": [
+        {
+          "name": "libz3-4:amd64",
+          "version": "4.13.3-1"
+        }
+      ]
+    },
+    {
+      "name": "zeromq3",
+      "version": "4.3.5-1",
+      "source_url": "https://snapshot.debian.org/package/zeromq3/4.3.5-1/",
+      "binaries": [
+        {
+          "name": "libzmq5:amd64",
+          "version": "4.3.5-1+b3"
+        }
+      ]
+    },
+    {
+      "name": "zimg",
+      "version": "3.0.5+ds1-1",
+      "source_url": "https://snapshot.debian.org/package/zimg/3.0.5%2Bds1-1/",
+      "binaries": [
+        {
+          "name": "libzimg2:amd64",
+          "version": "3.0.5+ds1-1+b2"
+        }
+      ]
+    },
+    {
+      "name": "zix",
+      "version": "0.6.2-1",
+      "source_url": "https://snapshot.debian.org/package/zix/0.6.2-1/",
+      "binaries": [
+        {
+          "name": "libzix-0-0:amd64",
+          "version": "0.6.2-1"
+        }
+      ]
+    },
+    {
+      "name": "zlib",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "source_url": "https://snapshot.debian.org/package/zlib/1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1/",
+      "binaries": [
+        {
+          "name": "zlib1g:amd64",
+          "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "name": "zvbi",
+      "version": "0.2.44-1",
+      "source_url": "https://snapshot.debian.org/package/zvbi/0.2.44-1/",
+      "binaries": [
+        {
+          "name": "libzvbi-common",
+          "version": "0.2.44-1"
+        },
+        {
+          "name": "libzvbi0t64:amd64",
+          "version": "0.2.44-1"
+        }
+      ]
+    }
+  ],
+  "python_packages": [
+    {
+      "name": "apprise",
+      "version": "2.3.0",
+      "license": "BSD-2-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/apprise/2.3.0/",
+      "license_files": [
+        "apprise-2.3.0.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "blinker",
+      "version": "1.9.0",
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "distribution_url": "https://pypi.org/project/blinker/1.9.0/",
+      "license_files": [
+        "blinker-1.9.0.dist-info/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "brotli",
+      "version": "1.2.1",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/brotli/1.2.1/",
+      "license_files": [
+        "brotli-1.2.1.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "_brotli.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "license": "MPL-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+      ],
+      "distribution_url": "https://pypi.org/project/certifi/2026.11.20/",
+      "license_files": [
+        "certifi-2026.11.20.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "license": "MIT-0",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/cffi/2.1.1/",
+      "license_files": [
+        "cffi-2.1.1.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "_cffi_backend.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/charset-normalizer/3.5.3/",
+      "license_files": [
+        "charset_normalizer-3.5.3.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "charset_normalizer/cd.cpython-313-x86_64-linux-gnu.so",
+        "charset_normalizer/md.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "click",
+      "version": "8.5.1",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/click/8.5.1/",
+      "license_files": [
+        "click-8.5.1.dist-info/licenses/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "curl_cffi",
+      "version": "0.17.0",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/curl_cffi/0.17.0/",
+      "license_files": [
+        "curl_cffi-0.17.0.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "curl_cffi/_wrapper.abi3.so"
+      ]
+    },
+    {
+      "name": "Flask",
+      "version": "3.1.3",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/Flask/3.1.3/",
+      "license_files": [
+        "flask-3.1.3.dist-info/licenses/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "gallery_dl",
+      "version": "1.32.21",
+      "license": "GPL-2.0-only",
+      "license_classifiers": [
+        "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+      ],
+      "distribution_url": "https://pypi.org/project/gallery_dl/1.32.21/",
+      "license_files": [
+        "gallery_dl-1.32.21.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "gunicorn",
+      "version": "27.0.1",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/gunicorn/27.0.1/",
+      "license_files": [
+        "gunicorn-27.0.1.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/idna/3.20/",
+      "license_files": [
+        "idna-3.20.dist-info/licenses/LICENSE.md"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "itsdangerous",
+      "version": "2.2.0",
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "distribution_url": "https://pypi.org/project/itsdangerous/2.2.0/",
+      "license_files": [
+        "itsdangerous-2.2.0.dist-info/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "Jinja2",
+      "version": "3.1.6",
+      "license": null,
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "distribution_url": "https://pypi.org/project/Jinja2/3.1.6/",
+      "license_files": [
+        "jinja2-3.1.6.dist-info/licenses/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "Markdown",
+      "version": "3.11.4",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/Markdown/3.11.4/",
+      "license_files": [
+        "markdown-3.11.4.dist-info/licenses/LICENSE.md"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "MarkupSafe",
+      "version": "3.0.4",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/MarkupSafe/3.0.4/",
+      "license_files": [
+        "markupsafe-3.0.4.dist-info/licenses/LICENSE.txt"
+      ],
+      "native_files": [
+        "markupsafe/_speedups.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "mutagen",
+      "version": "1.48.1",
+      "license": "GPL-2.0-or-later",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/mutagen/1.48.1/",
+      "license_files": [
+        "mutagen-1.48.1.dist-info/licenses/COPYING"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "oauthlib",
+      "version": "4.0.1",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/oauthlib/4.0.1/",
+      "license_files": [
+        "oauthlib-4.0.1.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "pip",
+      "version": "26.2.2",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/pip/26.2.2/",
+      "license_files": [
+        "pip-26.2.2.dist-info/licenses/LICENSE.txt",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/cachecontrol/LICENSE.txt",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/certifi/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/distlib/LICENSE.txt",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/distro/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/idna/LICENSE.md",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/msgpack/COPYING",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.APACHE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/packaging/LICENSE.BSD",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/pkg_resources/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/platformdirs/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/pygments/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/pyproject_hooks/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/requests/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/resolvelib/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/rich/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/tomli/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/tomli_w/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/truststore/LICENSE",
+        "pip-26.2.2.dist-info/licenses/src/pip/_vendor/urllib3/LICENSE.txt",
+        "pip/_vendor/cachecontrol/LICENSE.txt",
+        "pip/_vendor/certifi/LICENSE",
+        "pip/_vendor/distlib/LICENSE.txt",
+        "pip/_vendor/distro/LICENSE",
+        "pip/_vendor/idna/LICENSE.md",
+        "pip/_vendor/msgpack/COPYING",
+        "pip/_vendor/packaging/LICENSE",
+        "pip/_vendor/packaging/LICENSE.APACHE",
+        "pip/_vendor/packaging/LICENSE.BSD",
+        "pip/_vendor/pkg_resources/LICENSE",
+        "pip/_vendor/platformdirs/LICENSE",
+        "pip/_vendor/pygments/LICENSE",
+        "pip/_vendor/pyproject_hooks/LICENSE",
+        "pip/_vendor/requests/LICENSE",
+        "pip/_vendor/resolvelib/LICENSE",
+        "pip/_vendor/rich/LICENSE",
+        "pip/_vendor/tomli/LICENSE",
+        "pip/_vendor/tomli_w/LICENSE",
+        "pip/_vendor/truststore/LICENSE",
+        "pip/_vendor/urllib3/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/pycparser/3.12/",
+      "license_files": [
+        "pycparser-3.12.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "pycryptodomex",
+      "version": "3.24.2",
+      "license": "BSD, Public Domain",
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License",
+        "License :: Public Domain"
+      ],
+      "distribution_url": "https://pypi.org/project/pycryptodomex/3.24.2/",
+      "license_files": [
+        "pycryptodomex-3.24.2.dist-info/LICENSE.rst"
+      ],
+      "native_files": [
+        "Cryptodome/Cipher/_ARC4.abi3.so",
+        "Cryptodome/Cipher/_Salsa20.abi3.so",
+        "Cryptodome/Cipher/_chacha20.abi3.so",
+        "Cryptodome/Cipher/_pkcs1_decode.abi3.so",
+        "Cryptodome/Cipher/_raw_aes.abi3.so",
+        "Cryptodome/Cipher/_raw_aesni.abi3.so",
+        "Cryptodome/Cipher/_raw_arc2.abi3.so",
+        "Cryptodome/Cipher/_raw_blowfish.abi3.so",
+        "Cryptodome/Cipher/_raw_cast.abi3.so",
+        "Cryptodome/Cipher/_raw_cbc.abi3.so",
+        "Cryptodome/Cipher/_raw_cfb.abi3.so",
+        "Cryptodome/Cipher/_raw_ctr.abi3.so",
+        "Cryptodome/Cipher/_raw_des.abi3.so",
+        "Cryptodome/Cipher/_raw_des3.abi3.so",
+        "Cryptodome/Cipher/_raw_ecb.abi3.so",
+        "Cryptodome/Cipher/_raw_eksblowfish.abi3.so",
+        "Cryptodome/Cipher/_raw_ocb.abi3.so",
+        "Cryptodome/Cipher/_raw_ofb.abi3.so",
+        "Cryptodome/Hash/_BLAKE2b.abi3.so",
+        "Cryptodome/Hash/_BLAKE2s.abi3.so",
+        "Cryptodome/Hash/_MD2.abi3.so",
+        "Cryptodome/Hash/_MD4.abi3.so",
+        "Cryptodome/Hash/_MD5.abi3.so",
+        "Cryptodome/Hash/_RIPEMD160.abi3.so",
+        "Cryptodome/Hash/_SHA1.abi3.so",
+        "Cryptodome/Hash/_SHA224.abi3.so",
+        "Cryptodome/Hash/_SHA256.abi3.so",
+        "Cryptodome/Hash/_SHA384.abi3.so",
+        "Cryptodome/Hash/_SHA512.abi3.so",
+        "Cryptodome/Hash/_ghash_clmul.abi3.so",
+        "Cryptodome/Hash/_ghash_portable.abi3.so",
+        "Cryptodome/Hash/_keccak.abi3.so",
+        "Cryptodome/Hash/_poly1305.abi3.so",
+        "Cryptodome/Math/_modexp.abi3.so",
+        "Cryptodome/Protocol/_scrypt.abi3.so",
+        "Cryptodome/PublicKey/_curve25519.abi3.so",
+        "Cryptodome/PublicKey/_curve448.abi3.so",
+        "Cryptodome/PublicKey/_ec_ws.abi3.so",
+        "Cryptodome/PublicKey/_ed25519.abi3.so",
+        "Cryptodome/PublicKey/_ed448.abi3.so",
+        "Cryptodome/Util/_cpuid_c.abi3.so",
+        "Cryptodome/Util/_strxor.abi3.so"
+      ]
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4",
+      "license": "MIT",
+      "license_classifiers": [
+        "License :: OSI Approved :: MIT License"
+      ],
+      "distribution_url": "https://pypi.org/project/PyYAML/6.0.4/",
+      "license_files": [
+        "pyyaml-6.0.4.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "yaml/_yaml.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "license": "Apache-2.0",
+      "license_classifiers": [
+        "License :: OSI Approved :: Apache Software License"
+      ],
+      "distribution_url": "https://pypi.org/project/requests/2.34.2/",
+      "license_files": [
+        "requests-2.34.2.dist-info/licenses/LICENSE",
+        "requests-2.34.2.dist-info/licenses/NOTICE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "requests-oauthlib",
+      "version": "2.0.0",
+      "license": "ISC",
+      "license_classifiers": [
+        "License :: OSI Approved :: BSD License"
+      ],
+      "distribution_url": "https://pypi.org/project/requests-oauthlib/2.0.0/",
+      "license_files": [
+        "requests_oauthlib-2.0.0.dist-info/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.0",
+      "license": "MIT",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/urllib3/2.8.0/",
+      "license_files": [
+        "urllib3-2.8.0.dist-info/licenses/LICENSE.txt"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "websockets",
+      "version": "17.4",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/websockets/17.4/",
+      "license_files": [
+        "websockets-17.4.dist-info/licenses/LICENSE"
+      ],
+      "native_files": [
+        "websockets/speedups.cpython-313-x86_64-linux-gnu.so"
+      ]
+    },
+    {
+      "name": "Werkzeug",
+      "version": "3.1.9",
+      "license": "BSD-3-Clause",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/Werkzeug/3.1.9/",
+      "license_files": [
+        "werkzeug-3.1.9.dist-info/licenses/LICENSE.txt",
+        "werkzeug/debug/shared/ICON_LICENSE.md"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "yt-dlp",
+      "version": "2026.11.23",
+      "license": "Unlicense",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/yt-dlp/2026.11.23/",
+      "license_files": [
+        "yt_dlp-2026.11.23.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    },
+    {
+      "name": "yt-dlp-ejs",
+      "version": "0.8.0",
+      "license": "Unlicense AND MIT AND ISC",
+      "license_classifiers": [],
+      "distribution_url": "https://pypi.org/project/yt-dlp-ejs/0.8.0/",
+      "license_files": [
+        "yt_dlp_ejs-0.8.0.dist-info/licenses/LICENSE"
+      ],
+      "native_files": []
+    }
+  ],
+  "native_components": {
+    "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers\nbuilt with gcc 14 (Debian 14.2.0-19)\nconfiguration: --prefix=/usr --extra-version=0+deb13u1 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-libmfx --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libcaca --enable-libdvdnav --enable-libdvdread --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared\nlibavutil      59. 39.100 / 59. 39.100\nlibavcodec     61. 19.101 / 61. 19.101\nlibavformat    61.  7.103 / 61.  7.103\nlibavdevice    61.  3.100 / 61.  3.100\nlibavfilter    10.  5.100 / 10.  5.100\nlibswscale      8.  3.100 /  8.  3.100\nlibswresample   5.  3.100 /  5.  3.100\nlibpostproc    58.  3.100 / 58.  3.100",
+    "curl_cffi": "libcurl/8.23.0-IMPERSONATE BoringSSL zlib/1.3.1 brotli/1.2.1 zstd/1.5.7 c-ares/1.34.9 libidn2/2.3.7 nghttp2/1.63.0 ngtcp2/1.20.0 nghttp3/1.15.0 curl-impersonate/local"
+  },
+  "notes": [
+    "Package license metadata is informational.",
+    "Native extensions may bundle additional software.",
+    "Source references do not themselves establish redistribution compliance.",
+    "Third-party components retain their own licenses."
+  ]
+}
