@@ -1260,12 +1260,12 @@ button.dialog-done {
 }
 
 .cookie-warning {
-    border-color: var(--danger);
-    background: var(--failed-background);
+    border-color: var(--warning);
+    background: var(--warning-background);
 }
 
 .cookie-warning strong {
-    color: var(--danger);
+    color: var(--warning);
 }
 
 .cookie-health-indicator {
