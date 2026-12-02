@@ -16,7 +16,7 @@ on:
 
 permissions:
   contents: write
-  packages: read
+  packages: write
 
 concurrency:
   group: video-downloader-build
@@ -29,6 +29,14 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
+
+      - name: Authenticate to GitHub Container Registry
+        if: ${{ vars.PUBLISH_IMAGES == 'true' }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" --password-stdin
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -113,13 +121,29 @@ jobs:
         run: |
           set -euo pipefail
 
-          git fetch origin dependency-inventory
-
           ARGS=()
+          IMAGE=ghcr.io/k29t59dh/video-downloader
 
-          if git cat-file -e FETCH_HEAD:stable.json 2>/dev/null; then
-            git show FETCH_HEAD:stable.json > inventory/previous.json
+          if [ "$PUBLISH_IMAGES" != "true" ]; then
+            echo "Publication disabled; planning initial release only."
+          elif docker pull "$IMAGE:latest" > inventory/pull.log 2>&1; then
+            docker run --rm "$IMAGE:latest" \
+              cat /app/dependencies.json > inventory/previous-inventory.json
+
+            docker image inspect "$IMAGE:latest" \
+              --format '{{json .Config.Labels}}' > inventory/previous-labels.json
+
+            python3 scripts/previous_release.py \
+              inventory/previous-inventory.json \
+              inventory/previous-labels.json \
+              > inventory/previous.json
+
             ARGS+=(--previous inventory/previous.json)
+          elif grep -qi 'manifest unknown' inventory/pull.log; then
+            echo "No previous stable release."
+          else
+            cat inventory/pull.log
+            exit 1
           fi
 
           python3 scripts/plan_release.py \
@@ -143,6 +167,8 @@ jobs:
               )
               print("tag=" + plan["tag"], file=file)
           PYTHON
+        env:
+          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
 
       - name: Verify Debian source availability
         if: ${{ inputs.fresh_build || steps.release.outputs.publish == 'true' }}
@@ -152,14 +178,27 @@ jobs:
             inventory/dependencies.json |
             tee inventory/source-verification.txt
 
+      - name: Prepare permanent stable release
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && steps.release.outputs.publish == 'true' }}
+        run: bash scripts/prepare_release.sh "$RELEASE_TAG"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+
       - name: Publish permanent dependency inventory
         if: ${{ github.ref != 'refs/heads/main' || steps.release.outputs.publish == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
 
-          IMAGE_ID=$(docker image inspect \
-            ghcr.io/k29t59dh/video-downloader:dev \
+          IMAGE=ghcr.io/k29t59dh/video-downloader
+          TARGET="$IMAGE:dev"
+
+          if [ "$GITHUB_REF" = "refs/heads/main" ] &&
+             [ "$PUBLISH_IMAGES" = "true" ]; then
+            TARGET="$IMAGE:$RELEASE_TAG"
+          fi
+
+          IMAGE_ID=$(docker image inspect "$TARGET" \
             --format '{{.Id}}')
 
           INVENTORY="${GITHUB_WORKSPACE}/inventory/dependencies.json"
@@ -196,6 +235,32 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_IMAGES: ${{ vars.PUBLISH_IMAGES }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
 
-      # Public image publication is temporarily paused
-      # pending third-party distribution review.
+      - name: Publish development image
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && github.ref == 'refs/heads/dev' }}
+        run: |
+          docker push ghcr.io/k29t59dh/video-downloader:dev
+
+      - name: Publish stable release
+        if: ${{ vars.PUBLISH_IMAGES == 'true' && steps.release.outputs.publish == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE=ghcr.io/k29t59dh/video-downloader
+          TARGET="$IMAGE:$RELEASE_TAG"
+
+          docker push "$TARGET"
+
+          docker tag "$TARGET" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
+          {
+            echo "## Published stable release"
+            echo
+            printf '`%s`\n' "$TARGET"
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
