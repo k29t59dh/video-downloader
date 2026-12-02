@@ -336,17 +336,6 @@ footer {
 
 /* Authentication cookie management */
 
-.cookie-settings {
-    margin-top: 16px;
-    padding: 14px 20px;
-}
-
-.cookie-settings > summary {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--foreground);
-}
-
 .cookie-description {
     margin-top: 12px;
     font-size: 13px;
@@ -787,10 +776,6 @@ button:not(:disabled):active {
     color: var(--accent);
 }
 
-.cookie-settings > summary {
-    font-weight: 600;
-}
-
 footer {
     gap: 12px;
     flex-wrap: wrap;
@@ -1037,5 +1022,198 @@ footer {
 
     .job.compact .job-meta {
         font-size: 11px;
+    }
+}
+
+/* Authentication cookie dialog */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.cookie-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    color: var(--accent);
+    box-shadow: var(--shadow);
+    white-space: nowrap;
+}
+
+.icon-cookie {
+    mask-image: url("cookie.svg");
+}
+
+.icon-close {
+    mask-image: url("close.svg");
+}
+
+.cookie-dialog {
+    width: min(520px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    color: var(--foreground);
+    background: var(--surface);
+    box-shadow: 0 16px 64px rgba(0, 0, 0, 0.22);
+}
+
+.cookie-dialog::backdrop {
+    background: rgba(17, 27, 42, 0.46);
+    backdrop-filter: blur(3px);
+}
+
+body:has(.cookie-dialog[open]) {
+    overflow: hidden;
+}
+
+.dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dialog-heading h2 {
+    font-size: 19px;
+    letter-spacing: -0.025em;
+}
+
+.dialog-close {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-color: transparent;
+    color: var(--muted);
+    background: transparent;
+}
+
+.cookie-dialog .cookie-description {
+    margin-top: 6px;
+    line-height: 1.6;
+}
+
+.cookie-dialog .cookie-service {
+    margin-top: 18px;
+    padding-top: 16px;
+}
+
+.cookie-dialog .cookie-service h3 {
+    font-size: 15px;
+}
+
+.cookie-dialog .cookie-status::before {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    vertical-align: 1px;
+}
+
+.cookie-dialog .job-actions {
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.cookie-dialog .job-meta {
+    line-height: 1.6;
+}
+
+.cookie-loading {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 24px 0;
+    text-align: center;
+}
+
+.dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+button.dialog-done {
+    min-width: 88px;
+    padding: 8px 20px;
+    border-color: transparent;
+    background: var(--primary);
+    color: white;
+    font-weight: 600;
+}
+
+@media (hover: hover) {
+    button.dialog-done:not(:disabled):hover {
+        background: var(--primary-hover);
+        border-color: transparent;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .cookie-dialog::backdrop {
+        background: rgba(0, 0, 0, 0.58);
+    }
+}
+
+@media (max-width: 480px) {
+    .page-header {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .page-header .brand {
+        min-width: 0;
+    }
+
+    .page-header .brand h1 {
+        font-size: 19px;
+    }
+
+    .page-header .brand img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header-actions {
+        margin-left: auto;
+    }
+
+    .cookie-button {
+        padding: 7px 9px;
+        gap: 5px;
+    }
+
+    .cookie-dialog {
+        width: calc(100% - 24px);
+        padding: 18px;
+        border-radius: 14px;
+    }
+
+    .cookie-dialog .job-actions button {
+        min-height: 36px;
+    }
+
+    .dialog-close {
+        width: 36px;
+        height: 36px;
     }
 }

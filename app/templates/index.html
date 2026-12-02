@@ -6,6 +6,15 @@
 {% endblock %}
 
 {% block header %}
+<div class="header-actions">
+    <button id="open-cookies" type="button"
+            class="cookie-button"
+            aria-haspopup="dialog"
+            aria-controls="cookie-settings">
+        <span class="action-glyph icon-cookie"
+              aria-hidden="true"></span>
+        Cookies
+    </button>
 {% if auth_required %}
 <form method="post" action="{{ url_for('logout') }}">
     <input type="hidden" name="csrf_token"
@@ -13,6 +22,7 @@
     <button type="submit">Sign out</button>
 </form>
 {% endif %}
+</div>
 {% endblock %}
 
 {% block content %}
@@ -42,10 +52,23 @@
     <p id="form-message" class="message" role="status" hidden></p>
 </section>
 
-<details id="cookie-settings" class="panel cookie-settings">
-    <summary>Authentication Cookies</summary>
+<dialog id="cookie-settings"
+        class="cookie-dialog"
+        aria-labelledby="cookie-dialog-title"
+        aria-describedby="cookie-dialog-description">
 
-    <p class="cookie-description">
+    <div class="dialog-heading">
+        <h2 id="cookie-dialog-title">Authentication cookies</h2>
+        <button id="close-cookies" type="button"
+                class="dialog-close"
+                aria-label="Close cookie settings"
+                autofocus>
+            <span class="action-glyph icon-close"
+                  aria-hidden="true"></span>
+        </button>
+    </div>
+
+    <p id="cookie-dialog-description" class="cookie-description">
         Optional cookies for restricted media.
         Upload a Netscape-format cookies.txt file.
     </p>
@@ -54,7 +77,12 @@
 
     <p id="cookie-message" class="message"
        role="status" hidden></p>
-</details>
+
+    <div class="dialog-footer">
+        <button id="done-cookies" type="button"
+                class="dialog-done">Done</button>
+    </div>
+</dialog>
 
 <p id="connection-status" class="message error"
    role="status" hidden></p>

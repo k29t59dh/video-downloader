@@ -923,12 +923,75 @@ async function refreshCookies() {
 }
 
 
-cookieSettings.addEventListener("toggle", async () => {
-    if (!cookieSettings.open || cookieBusy) return;
+const openCookies = document.getElementById("open-cookies");
+const closeCookies = document.getElementById("close-cookies");
+const doneCookies = document.getElementById("done-cookies");
+
+let cookieLoading = false;
+
+
+openCookies.addEventListener("click", async () => {
+    if (cookieSettings.open) return;
+
+    cookieSettings.showModal();
+
+    if (cookieBusy || cookieLoading) return;
+
+    cookieLoading = true;
+    cookieServices.replaceChildren(
+        element("p", "cookie-loading", "Loading cookie settings...")
+    );
+    message(cookieMessage, "");
 
     try {
         await refreshCookies();
     } catch (error) {
+        cookieServices.replaceChildren();
         message(cookieMessage, error.message, true);
+    } finally {
+        cookieLoading = false;
     }
+});
+
+
+closeCookies.addEventListener("click", () => {
+    cookieSettings.close();
+});
+
+
+doneCookies.addEventListener("click", () => {
+    cookieSettings.close();
+});
+
+
+cookieSettings.addEventListener("close", () => {
+    openCookies.focus();
+});
+
+
+// Close on backdrop clicks, but not on dialog padding
+// or interactions beginning inside the dialog.
+let backdropPointerDown = false;
+
+function outsideCookieDialog(event) {
+    const bounds = cookieSettings.getBoundingClientRect();
+
+    return event.target === cookieSettings && (
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+    );
+}
+
+cookieSettings.addEventListener("pointerdown", event => {
+    backdropPointerDown = outsideCookieDialog(event);
+});
+
+cookieSettings.addEventListener("click", event => {
+    if (backdropPointerDown && outsideCookieDialog(event)) {
+        cookieSettings.close();
+    }
+
+    backdropPointerDown = false;
 });
