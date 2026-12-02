@@ -77,7 +77,7 @@ docker run -d \
     -p 8895:8895 \
     -v /srv/video-downloader/config:/config \
     -v /srv/video-downloader/downloads:/downloads \
-    ghcr.io/k29t59dh/video-downloader:dev
+    ghcr.io/k29t59dh/video-downloader:latest
 ~~~
 
 Open `http://SERVER-IP:8895/` in your browser.
