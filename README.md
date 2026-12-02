@@ -360,6 +360,15 @@ https://github.com/k29t59dh/video-downloader
 Bundled third-party software is distributed under its respective licenses.
 The application license does not replace the licenses of these components.
 
+See [Third-party software](THIRD_PARTY.md) for dependency information,
+license notices and upstream source references.
+
+Build-specific dependency inventories are available in the
+[dependency-inventory branch](https://github.com/k29t59dh/video-downloader/tree/dependency-inventory).
+
+Each new container image also includes its dependency inventory at
+`/app/dependencies.json`.
+
 ## Responsible use
 
 Download only media that you are authorized to access and retain.

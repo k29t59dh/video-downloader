@@ -29,6 +29,8 @@ RUN mkdir -p /config /downloads \
 
 COPY --chown=99:100 app/ /app/app/
 COPY LICENSE /app/LICENSE
+COPY THIRD_PARTY.md /app/THIRD_PARTY.md
+COPY scripts/dependency_inventory.py /app/dependency_inventory.py
 
 USER 99:100
 
@@ -47,3 +49,7 @@ LABEL org.opencontainers.image.revision="${BUILD_REVISION}" \
       org.opencontainers.image.description="Self-hosted video downloader" \
       org.opencontainers.image.source="https://github.com/k29t59dh/video-downloader" \
       org.opencontainers.image.licenses="AGPL-3.0-only"
+
+USER root
+RUN python /app/dependency_inventory.py > /app/dependencies.json
+USER 99:100
