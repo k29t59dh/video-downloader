@@ -38,6 +38,29 @@ These are generally located at:
 The Video Downloader application license is located at
 /app/LICENSE.
 
+The build also collects copies of installed Python package notices,
+Debian package copyright files, Debian common licenses and the Python
+runtime license under /app/licenses/installed/. It honors declared
+License-File metadata and recognizes traditional license and copyright
+filenames, including vendored notices. For legacy distributions with
+missing notice files it attempts to retrieve notices from the exact
+version's PyPI source archive, verifying its published SHA-256 first.
+Source fallback is identified separately in the collection report and
+is not proof of the contents of the installed wheel. Substantive legacy
+license metadata may be retained when no standalone notice is shipped.
+
+The report at /app/licenses/installed/report.json records paths, hashes,
+license metadata, fallback provenance, warnings and collection errors.
+Unresolved missing required notices stop the build. Version changes and
+license metadata changes alone do not. The workflow reports Python
+license metadata changes and new native extensions when a previous
+stable inventory is available. The report does not establish legal
+compliance, detect every vendored component or determine whether terms
+are compatible. Corresponding-source obligations remain separate.
+
+License archives are uploaded with the dependency inventory for test
+builds and are retained alongside the inventory for published images.
+
 ## Dependency inventory
 
 The build workflow generates a machine-readable inventory of
@@ -87,15 +110,23 @@ hashes for these components.
 These files are also included in the container image under
 /app/licenses/.
 
-The Docker build checks that the bundled notices correspond
-to the installed curl_cffi version.
+The Docker build automatically collects missing bundled license
+notices for the installed curl_cffi version and verifies that
+the corresponding source manifest exists.
 
-To collect notices for a newer version, run:
+If notice generation fails or encounters an unrecognized
+bundled library, the build stops without publishing an image.
+
+The notices from each published image are permanently archived
+alongside its dependency inventory on the dependency-inventory
+branch, indexed by image ID.
+
+To collect or review notices manually, run:
 
     python scripts/bundled_licenses.py VERSION
 
-Review the generated notices and source references before
-publishing an image containing that version.
+Changes to upstream licensing or bundled components may
+require manual review and updates to the collection script.
 
 The collection script and initial bundled notices were adapted
 from the randomcontainers/yt-dlp project:

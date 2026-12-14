@@ -6,17 +6,17 @@
 
 """Collect the license files of the libraries linked into curl_cffi.
 
-Usage: bundled-licenses.py
+Usage: python scripts/bundled_licenses.py [VERSION]
 
 curl_cffi's Linux wheels link a static build of curl-impersonate, which
 contains curl and the libraries curl uses, but they ship only curl_cffi's own
-license. This reads the curl_cffi version from requirements.lock, reads the
+license. This uses the installed curl_cffi version by default, reads the
 curl-impersonate version it is built with from the curl_cffi source release,
 finds the library versions that curl-impersonate release uses, and writes
 their license files, the notices of source files under other terms, and the
 URLs and SHA-256 of their source archives to
-licenses/curl_cffi-<version>/bundled/. Run it whenever the curl_cffi pin in
-requirements.lock changes.
+licenses/curl_cffi-<version>/bundled/. The Docker build runs this whenever
+notices for the installed version are missing.
 """
 
 import hashlib
@@ -29,6 +29,9 @@ import sys
 import tarfile
 import textwrap
 import urllib.request
+import urllib.error
+import http.client
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GITHUB = "https://raw.githubusercontent.com/{repo}/{ref}/{file}"
@@ -63,8 +66,22 @@ NOTICES = {
 
 
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=120) as response:
-        return response.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (408, 429) and not 500 <= exc.code < 600:
+                raise
+            if attempt == 2:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError,
+                http.client.IncompleteRead):
+            if attempt == 2:
+                raise
+        delay = 2 ** (attempt + 1)
+        print(f"Retrying license/source retrieval in {delay}s: {url}", file=sys.stderr)
+        time.sleep(delay)
 
 
 def sha256(url):

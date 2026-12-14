@@ -31,8 +31,19 @@ COPY --chown=99:100 app/ /app/app/
 COPY LICENSE /app/LICENSE
 COPY THIRD_PARTY.md /app/THIRD_PARTY.md
 COPY licenses/ /app/licenses/
+COPY scripts/bundled_licenses.py scripts/bundled_licenses.LICENSE scripts/collect_licenses.py /app/scripts/
 
-RUN python -c "from importlib.metadata import version; from pathlib import Path; v = version('curl_cffi'); p = Path('/app/licenses') / ('curl_cffi-' + v) / 'bundled' / 'SOURCES'; assert p.is_file(), 'Missing bundled license notices for curl_cffi ' + v"
+RUN set -eu; \
+    v="$(python -c "from importlib.metadata import version; print(version('curl_cffi'))")"; \
+    if [ ! -s "/app/licenses/curl_cffi-$v/bundled/SOURCES" ]; then \
+        echo "Generating bundled license notices for curl_cffi $v"; \
+        python /app/scripts/bundled_licenses.py "$v"; \
+    else \
+        echo "Using existing bundled license notices for curl_cffi $v"; \
+    fi; \
+    test -s "/app/licenses/curl_cffi-$v/bundled/SOURCES"
+
+RUN python /app/scripts/collect_licenses.py
 COPY scripts/dependency_inventory.py /app/dependency_inventory.py
 
 USER 99:100

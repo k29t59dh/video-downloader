@@ -98,8 +98,9 @@ jobs:
             ghcr.io/k29t59dh/video-downloader:dev \
             python -m unittest discover -s tests -v
 
-      - name: Generate dependency inventory
+      - name: Generate dependency inventory and license archive
         run: |
+          set -euo pipefail
           mkdir -p inventory
 
           docker run --rm \
@@ -110,11 +111,21 @@ jobs:
           python3 -m json.tool \
             inventory/dependencies.json > /dev/null
 
+          docker run --rm --entrypoint tar \
+            ghcr.io/k29t59dh/video-downloader:dev \
+            -C /app -cf - licenses | gzip > inventory/licenses.tar.gz
+
+          tar -tzf inventory/licenses.tar.gz > inventory/license-files.txt
+          grep -Fx 'licenses/installed/report.json' inventory/license-files.txt
+
       - name: Upload dependency inventory
         uses: actions/upload-artifact@v7
         with:
           name: dependencies-${{ github.run_id }}-${{ github.run_attempt }}
-          path: inventory/dependencies.json
+          path: |
+            inventory/dependencies.json
+            inventory/licenses.tar.gz
+            inventory/license-files.txt
           if-no-files-found: error
           retention-days: 90
 
@@ -168,6 +179,44 @@ jobs:
                   file=file,
               )
               print("tag=" + plan["tag"], file=file)
+          PYTHON
+
+      - name: Report Python license metadata changes
+        run: |
+          if [ ! -f inventory/previous-inventory.json ]; then
+            exit 0
+          fi
+          python3 - <<'PYTHON'
+          import json
+          import re
+
+          def packages(path):
+              with open(path) as f:
+                  inventory = json.load(f)
+              return {
+                  re.sub(r"[-_.]+", "-", p["name"]).lower(): p
+                  for p in inventory["python_packages"]
+              }
+
+          old = packages("inventory/previous-inventory.json")
+          new = packages("inventory/dependencies.json")
+          for name, package in sorted(new.items()):
+              fields = ("license", "license_classifiers")
+              previous = old.get(name)
+              if previous is None:
+                  print("New distribution:", json.dumps({
+                      "name": name, "license": package.get("license"),
+                      "native_files": bool(package.get("native_files")),
+                  }))
+              elif any(previous.get(k) != package.get(k) for k in fields):
+                  print("Changed license metadata:", json.dumps({
+                      "name": name,
+                      "before": {k: previous.get(k) for k in fields},
+                      "after": {k: package.get(k) for k in fields},
+                  }))
+              if (previous is not None and not previous.get("native_files")
+                      and package.get("native_files")):
+                  print("New native extension:", json.dumps(name))
           PYTHON
 
       - name: Verify Debian source availability
@@ -224,6 +273,13 @@ jobs:
           if [ -f "$REPORT" ]; then
             cp "$REPORT" "builds/${IMAGE_ID#sha256:}.verification.txt"
           fi
+
+          LICENSE_DIR="builds/${IMAGE_ID#sha256:}.licenses"
+          mkdir -p "$LICENSE_DIR"
+
+          docker run --rm --entrypoint tar "$TARGET" \
+            -C /app -cf - licenses |
+            tar --no-same-owner --no-same-permissions -xf - -C "$LICENSE_DIR"
 
           git add builds/
 
