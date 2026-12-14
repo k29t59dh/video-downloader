@@ -1,0 +1,20 @@
+{
+  "name": "apprise",
+  "version": "2.4.0",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "BSD-2-Clause",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/apprise-2.4.0.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/apprise-2.4.0.dist-info/licenses/LICENSE",
+      "sha256": "9ac007e806bd7199cf3158adff83a16351ae85c46373c3533a98b961975103f2"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

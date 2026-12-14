@@ -1,0 +1,28 @@
+{
+  "name": "requests",
+  "version": "2.34.2",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "Apache-2.0",
+  "license_classifiers": [
+    "License :: OSI Approved :: Apache Software License"
+  ],
+  "declared_files": [
+    "LICENSE",
+    "NOTICE"
+  ],
+  "files": [
+    {
+      "path": "installed/requests-2.34.2.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/requests-2.34.2.dist-info/licenses/LICENSE",
+      "sha256": "09e8a9bcec8067104652c168685ab0931e7868f9c8284b66f5ae6edae5f1130b"
+    },
+    {
+      "path": "installed/requests-2.34.2.dist-info/licenses/NOTICE",
+      "origin": "/usr/local/lib/python3.13/site-packages/requests-2.34.2.dist-info/licenses/NOTICE",
+      "sha256": "f5110972dedad2b4e9d314518daf3b7d72d6e02e499acd802181de6f74571dcc"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

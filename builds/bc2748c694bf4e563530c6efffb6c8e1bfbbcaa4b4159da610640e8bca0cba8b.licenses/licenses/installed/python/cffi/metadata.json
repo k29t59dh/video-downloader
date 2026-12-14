@@ -1,0 +1,20 @@
+{
+  "name": "cffi",
+  "version": "2.1.1",
+  "metadata_version": "2.4",
+  "license_expression": "MIT-0",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/cffi-2.1.1.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/cffi-2.1.1.dist-info/licenses/LICENSE",
+      "sha256": "5ba24ddc57067f9249add644c3afc41a5d6dc37e23433ef759d95df370b0af63"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

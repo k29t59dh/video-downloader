@@ -1,0 +1,20 @@
+{
+  "name": "pycparser",
+  "version": "3.12",
+  "metadata_version": "2.4",
+  "license_expression": "BSD-3-Clause",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/pycparser-3.12.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/pycparser-3.12.dist-info/licenses/LICENSE",
+      "sha256": "0a9e78156ae8b96caf1b4f11ac2df424b83de29736f9e757630548a6272fdf90"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

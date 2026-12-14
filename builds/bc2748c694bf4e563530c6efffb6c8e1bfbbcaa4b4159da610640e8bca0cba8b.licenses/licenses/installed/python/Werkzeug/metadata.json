@@ -1,0 +1,20 @@
+{
+  "name": "Werkzeug",
+  "version": "3.1.9",
+  "metadata_version": "2.5",
+  "license_expression": "BSD-3-Clause",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE.txt"
+  ],
+  "files": [
+    {
+      "path": "installed/werkzeug-3.1.9.dist-info/licenses/LICENSE.txt",
+      "origin": "/usr/local/lib/python3.13/site-packages/werkzeug-3.1.9.dist-info/licenses/LICENSE.txt",
+      "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

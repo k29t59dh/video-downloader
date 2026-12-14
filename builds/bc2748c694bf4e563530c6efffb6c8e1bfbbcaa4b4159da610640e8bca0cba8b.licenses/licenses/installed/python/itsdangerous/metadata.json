@@ -1,0 +1,20 @@
+{
+  "name": "itsdangerous",
+  "version": "2.2.0",
+  "metadata_version": "2.1",
+  "license_expression": null,
+  "legacy_license": "",
+  "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+  ],
+  "declared_files": [],
+  "files": [
+    {
+      "path": "installed/itsdangerous-2.2.0.dist-info/LICENSE.txt",
+      "origin": "/usr/local/lib/python3.13/site-packages/itsdangerous-2.2.0.dist-info/LICENSE.txt",
+      "sha256": "63af09891b6be8ad1a4252ed43af0f4efba7fc948e228367bed7f3c5ae0b09d7"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

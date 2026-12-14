@@ -1,0 +1,22 @@
+{
+  "name": "gallery_dl",
+  "version": "1.32.22",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "GPL-2.0-only",
+  "license_classifiers": [
+    "License :: OSI Approved :: GNU General Public License v2 (GPLv2)"
+  ],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/gallery_dl-1.32.22.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/gallery_dl-1.32.22.dist-info/licenses/LICENSE",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

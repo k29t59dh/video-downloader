@@ -1,0 +1,20 @@
+{
+  "name": "blinker",
+  "version": "1.9.0",
+  "metadata_version": "2.3",
+  "license_expression": null,
+  "legacy_license": "",
+  "license_classifiers": [
+    "License :: OSI Approved :: MIT License"
+  ],
+  "declared_files": [],
+  "files": [
+    {
+      "path": "installed/blinker-1.9.0.dist-info/LICENSE.txt",
+      "origin": "/usr/local/lib/python3.13/site-packages/blinker-1.9.0.dist-info/LICENSE.txt",
+      "sha256": "9eb73a1f38597a4aa17025d2ae1be3839624c795e985d4f0e9769ce29faca467"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}
