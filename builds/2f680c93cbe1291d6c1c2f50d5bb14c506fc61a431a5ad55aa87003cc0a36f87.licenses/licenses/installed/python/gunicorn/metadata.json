@@ -1,0 +1,20 @@
+{
+  "name": "gunicorn",
+  "version": "27.0.1",
+  "metadata_version": "2.4",
+  "license_expression": "MIT",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/gunicorn-27.0.1.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/gunicorn-27.0.1.dist-info/licenses/LICENSE",
+      "sha256": "1457e30a8f71334f34f241b9f267e7f5556544937bc2c1751bc58b52250c0543"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

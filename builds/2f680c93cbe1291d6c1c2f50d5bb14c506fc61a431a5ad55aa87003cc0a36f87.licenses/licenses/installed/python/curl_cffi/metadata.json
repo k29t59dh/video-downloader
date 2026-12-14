@@ -1,0 +1,20 @@
+{
+  "name": "curl_cffi",
+  "version": "0.17.0",
+  "metadata_version": "2.4",
+  "license_expression": "MIT",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/curl_cffi-0.17.0.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/curl_cffi-0.17.0.dist-info/licenses/LICENSE",
+      "sha256": "3e88b029b50b6afd36d6b18642ce4c8b6eee4c903f1cfabef5b811f61e07050b"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

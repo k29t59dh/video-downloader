@@ -1,0 +1,20 @@
+{
+  "name": "oauthlib",
+  "version": "4.0.1",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "BSD-3-Clause",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/oauthlib-4.0.1.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/oauthlib-4.0.1.dist-info/licenses/LICENSE",
+      "sha256": "0028aa4763a8a0b09ca4c68d585263474cf9aaa6ec69ffbef3a31a9eccdd3b91"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,20 @@
+{
+  "name": "yt-dlp",
+  "version": "2026.12.06",
+  "metadata_version": "2.5",
+  "license_expression": "Unlicense",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/yt_dlp-2026.12.6.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/yt_dlp-2026.12.6.dist-info/licenses/LICENSE",
+      "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

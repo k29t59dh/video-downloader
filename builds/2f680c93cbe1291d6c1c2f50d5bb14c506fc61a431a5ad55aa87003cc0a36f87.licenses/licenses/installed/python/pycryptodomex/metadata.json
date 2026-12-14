@@ -1,0 +1,29 @@
+{
+  "name": "pycryptodomex",
+  "version": "3.24.2",
+  "metadata_version": "2.1",
+  "license_expression": null,
+  "legacy_license": "BSD, Public Domain",
+  "license_classifiers": [
+    "License :: OSI Approved :: BSD License",
+    "License :: Public Domain"
+  ],
+  "declared_files": [
+    "LICENSE.rst",
+    "AUTHORS.rst"
+  ],
+  "files": [
+    {
+      "path": "installed/pycryptodomex-3.24.2.dist-info/AUTHORS.rst",
+      "origin": "/usr/local/lib/python3.13/site-packages/pycryptodomex-3.24.2.dist-info/AUTHORS.rst",
+      "sha256": "1cb670b6cc5bc3a1c38d7e12cdf944442ca790425cf2a628ffbe3012445fe1e4"
+    },
+    {
+      "path": "installed/pycryptodomex-3.24.2.dist-info/LICENSE.rst",
+      "origin": "/usr/local/lib/python3.13/site-packages/pycryptodomex-3.24.2.dist-info/LICENSE.rst",
+      "sha256": "4e04660d77c1c64e89d79537919fb8240fa21484a7e3db29f358b2c7f84ea073"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

@@ -1,0 +1,20 @@
+{
+  "name": "mutagen",
+  "version": "1.48.1",
+  "metadata_version": "2.4",
+  "license_expression": "GPL-2.0-or-later",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "COPYING"
+  ],
+  "files": [
+    {
+      "path": "installed/mutagen-1.48.1.dist-info/licenses/COPYING",
+      "origin": "/usr/local/lib/python3.13/site-packages/mutagen-1.48.1.dist-info/licenses/COPYING",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

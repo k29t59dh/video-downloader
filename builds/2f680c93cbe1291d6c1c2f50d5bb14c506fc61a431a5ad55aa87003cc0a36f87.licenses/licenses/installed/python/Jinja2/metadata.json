@@ -1,0 +1,22 @@
+{
+  "name": "Jinja2",
+  "version": "3.1.6",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "",
+  "license_classifiers": [
+    "License :: OSI Approved :: BSD License"
+  ],
+  "declared_files": [
+    "LICENSE.txt"
+  ],
+  "files": [
+    {
+      "path": "installed/jinja2-3.1.6.dist-info/licenses/LICENSE.txt",
+      "origin": "/usr/local/lib/python3.13/site-packages/jinja2-3.1.6.dist-info/licenses/LICENSE.txt",
+      "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

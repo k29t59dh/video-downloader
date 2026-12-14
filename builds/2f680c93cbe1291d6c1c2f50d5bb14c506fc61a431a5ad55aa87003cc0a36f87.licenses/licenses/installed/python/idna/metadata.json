@@ -1,0 +1,20 @@
+{
+  "name": "idna",
+  "version": "3.21",
+  "metadata_version": "2.5",
+  "license_expression": "BSD-3-Clause",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE.md"
+  ],
+  "files": [
+    {
+      "path": "installed/idna-3.21.dist-info/licenses/LICENSE.md",
+      "origin": "/usr/local/lib/python3.13/site-packages/idna-3.21.dist-info/licenses/LICENSE.md",
+      "sha256": "1a9a4f0e3d479a27240ddd59a9137a66ab4a0f9dfdc8ca6188cc0bfd85187f04"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

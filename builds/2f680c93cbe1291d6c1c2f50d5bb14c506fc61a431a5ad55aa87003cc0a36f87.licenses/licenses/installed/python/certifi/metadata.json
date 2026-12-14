@@ -1,0 +1,22 @@
+{
+  "name": "certifi",
+  "version": "2026.11.20",
+  "metadata_version": "2.4",
+  "license_expression": null,
+  "legacy_license": "MPL-2.0",
+  "license_classifiers": [
+    "License :: OSI Approved :: Mozilla Public License 2.0 (MPL 2.0)"
+  ],
+  "declared_files": [
+    "LICENSE"
+  ],
+  "files": [
+    {
+      "path": "installed/certifi-2026.11.20.dist-info/licenses/LICENSE",
+      "origin": "/usr/local/lib/python3.13/site-packages/certifi-2026.11.20.dist-info/licenses/LICENSE",
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}

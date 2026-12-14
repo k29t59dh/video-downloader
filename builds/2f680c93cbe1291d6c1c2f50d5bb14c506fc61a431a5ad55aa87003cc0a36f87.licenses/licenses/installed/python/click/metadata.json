@@ -1,0 +1,20 @@
+{
+  "name": "click",
+  "version": "8.5.1",
+  "metadata_version": "2.4",
+  "license_expression": "BSD-3-Clause",
+  "legacy_license": "",
+  "license_classifiers": [],
+  "declared_files": [
+    "LICENSE.txt"
+  ],
+  "files": [
+    {
+      "path": "installed/click-8.5.1.dist-info/licenses/LICENSE.txt",
+      "origin": "/usr/local/lib/python3.13/site-packages/click-8.5.1.dist-info/licenses/LICENSE.txt",
+      "sha256": "9a8ad106a394e853bfe21f42f4e72d592819a22805d991b5f3275029292b658d"
+    }
+  ],
+  "warnings": [],
+  "errors": []
+}
